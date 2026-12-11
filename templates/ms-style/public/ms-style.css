@@ -810,10 +810,14 @@ body.ms-style footer .container-xxl {
     display: flex;
   }
 
-  body.ms-style > main > .content {
+  /* main is a block container here. Browsers that apply justify-self to block-level boxes would
+     otherwise keep the grid's start alignment and size the content to its widest unbreakable token. */
+  body.ms-style > main > .content,
+  body.ms-style > main.ms-has-toc > .content {
     width: auto;
     max-width: none;
     margin: 0 1rem !important;
+    justify-self: stretch;
   }
 
   body.ms-style .ms-inline-affix {

@@ -8,12 +8,31 @@ await using var browser = await playwright.Chromium.LaunchAsync();
 foreach (var url in args)
 {
     var page = await browser.NewPageAsync();
+    // initializeSelector() adds no options when the site has only one framework,
+    // so learn that once per URL instead of timing out on every viewport.
+    bool? hasFrameworkOptions = null;
     foreach (var width in new[] { 390, 768, 1280 })
     {
         await page.SetViewportSizeAsync(width, 844);
         if (await page.GotoAsync(url) is not { Ok: true }) throw new Exception($"Cannot load {url}");
         await page.Locator("#breadcrumb a").First.WaitForAsync();
-        await page.Locator("#framework-view-select option").First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        if (hasFrameworkOptions != false)
+        {
+            var wait = new LocatorWaitForOptions { State = WaitForSelectorState.Attached };
+            if (hasFrameworkOptions is null) wait.Timeout = 5000;
+            try
+            {
+                await page.Locator("#framework-view-select option").First.WaitForAsync(wait);
+                hasFrameworkOptions = true;
+            }
+            catch (TimeoutException)
+            {
+                if (hasFrameworkOptions is not null) throw;
+                // No framework choice (single-framework site): continue without
+                // waiting. A choice that appeared after the timeout also counts.
+                hasFrameworkOptions = await page.Locator("#framework-view-select option").CountAsync() > 0;
+            }
+        }
         var metrics = await page.EvaluateAsync<string>("""
             async () => {
                 await document.fonts.ready;

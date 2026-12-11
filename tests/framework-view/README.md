@@ -51,14 +51,13 @@ On Linux, install Chromium's system dependencies with `npx playwright install --
 
 ## Cuemon.Kernel, Cuemon.IO and Cuemon.AspNetCore
 
-The test uses the authored Cuemon project mappings, filter, overwrites, template, and run actions from the [fixture revision](https://github.com/codebeltnet/cuemon/tree/53875b1bbb778067a0a029b87861efdb0b78a8b5). It stages a multi-section configuration (`api/dotnet` for `Cuemon.Kernel` and `Cuemon.IO`; `api/aspnet` for `Cuemon.AspNetCore`) in the consumer checkout, exercising cross-target reference recovery and reproducing the reported `.NET Standard 2.0` -> `ASP.NET Core API` navigation scenario using real Cuemon metadata. Run on Windows or Linux with Git and the native prerequisites above.
+The test uses the authored Cuemon project mappings, filter, overwrites, template, and run actions from the [v11.0.1 release](https://github.com/codebeltnet/cuemon/tree/v11.0.1). It stages a multi-section configuration (`api/dotnet` for `Cuemon.Kernel` and `Cuemon.IO`; `api/aspnet` for `Cuemon.AspNetCore`) in the consumer checkout, exercising cross-target reference recovery and reproducing the reported `.NET Standard 2.0` -> `ASP.NET Core API` navigation scenario using real Cuemon metadata. Run on Windows or Linux with Git and the native prerequisites above.
 
 ```powershell
 $scratch = Join-Path ([IO.Path]::GetTempPath()) "docfx-cuemon-$([guid]::NewGuid().ToString('N'))"
 $consumer = "$scratch/consumer"
 $output = "$scratch/output"
-git clone --single-branch --branch v11.0.0/docfx https://github.com/codebeltnet/cuemon.git $consumer
-git -C $consumer checkout --detach 53875b1bbb778067a0a029b87861efdb0b78a8b5
+git clone --depth 1 --branch v11.0.1 https://github.com/codebeltnet/cuemon.git $consumer
 pwsh -NoProfile -File tests/framework-view/cuemon/Build-CuemonFixture.ps1 -ConsumerRoot $consumer -OutputRoot $output
 pwsh -NoProfile -File tests/framework-view/cuemon/Test-CuemonFrameworkViews.ps1 -Workspace $output
 ```

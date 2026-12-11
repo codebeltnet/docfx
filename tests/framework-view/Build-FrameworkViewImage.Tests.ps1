@@ -20,6 +20,9 @@ Describe 'Consumer image orchestration' {
                 if ($args[0] -eq 'run') {
                     $stage = ($args[3] -split 'source=|,target=')[1]
                     Set-Content "$TestDrive/stage" $stage
+                    if (-not $IsWindows) {
+                        [IO.DirectoryInfo]::new($stage).UnixFileMode | Should -Be ([IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
+                    }
                     (git -C $stage rev-parse HEAD) | Should -BeExactly $revision
                     Get-Content "$stage/README.md" | Should -BeExactly 'edited'
                     Get-Content "$stage/.docfx/generated/page.md" | Should -BeExactly 'generated'

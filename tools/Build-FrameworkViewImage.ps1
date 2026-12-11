@@ -31,6 +31,11 @@ if ((Test-PathWithin $output $root) -or (Test-PathWithin "$root/.docfx" $output)
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) "docfx-input-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $work | Out-Null
+if (-not $IsWindows) {
+    # The staged tree can contain explicitly included secrets (e.g. a signing
+    # key); keep it owner-only where the shared temp directory is listable.
+    [IO.DirectoryInfo]::new($work).UnixFileMode = ([IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
+}
 try {
     # Keep HEAD, tags and history without copying host Git config, hooks or linked worktree paths.
     Invoke-Checked git clone --quiet --no-checkout --no-hardlinks -- . $work

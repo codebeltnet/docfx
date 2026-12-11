@@ -157,6 +157,10 @@ switch ($args[0]) {
     It 'continues through rendering on ordinary warnings and skips metadata on a warm cache' {
         & $build -DocfxConfig $config -OutputRoot $output -MetadataCache $cache -MetadataCacheKey 'fixture'
         Test-Path -LiteralPath "$output/site/api/Library.html" | Should -BeTrue
+        foreach ($file in 'framework-views.Dockerfile', 'framework-views.Dockerfile.dockerignore') {
+            (Get-FileHash -LiteralPath "$output/$file").Hash | Should -Be (Get-FileHash -LiteralPath "$(Split-Path $build)/$file").Hash
+            Get-Content -LiteralPath "$output/.docfx-framework-views" | Should -Contain $file
+        }
         $manifest = Get-Content -LiteralPath "$output/site/framework-views.json" -Raw | ConvertFrom-Json -AsHashtable
         $manifest.defaultView | Should -BeExactly 'net-11.0'
         $manifest.availability.sets[$manifest.availability.pages['Library.html']] | Should -BeExactly @('net-11.0', 'net-10.0')
@@ -193,6 +197,9 @@ switch ($args[0]) {
         Test-Path -LiteralPath "$output/site" | Should -BeFalse
         @(Get-ChildItem -LiteralPath $cache -Filter '*.zip' -Recurse).Count | Should -Be 0
         Get-Content -LiteralPath "$fixture/docfx.log" -Raw | Should -Not -Match '(?m)^build '
+        Remove-Item -LiteralPath "$fixture/unresolved"
+        & $build -DocfxConfig $config -OutputRoot $output
+        Test-Path -LiteralPath "$output/framework-views.Dockerfile" | Should -BeTrue
     }
 
     It 'supports one evaluated framework, the build output alias and NoRestore' {

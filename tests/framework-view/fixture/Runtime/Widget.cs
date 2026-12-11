@@ -4,6 +4,7 @@ namespace FrameworkFixture.Runtime;
 /// A shared widget. See <see cref="Companion"/>.
 /// </summary>
 /// <remarks>
+/// <code>FrameworkFixture.Runtime.AVeryLongUnbrokenIdentifierThatMustNotDetermineTheWidthOfTheMobileActionBar</code>
 /// Related APIs:
 /// <a href="FrameworkFixture.Runtime.ModernFeature.html">modern feature link</a>,
 /// <a href="FrameworkFixture.Runtime.StandardFeature.html">standard feature link</a>,

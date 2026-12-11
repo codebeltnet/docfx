@@ -107,7 +107,8 @@ $requiredFiles = @(
     '/opt/docfx/framework-views/Resolve-DocfxProjects.cs',
     '/opt/docfx/framework-views/KeepCrossTargetReferences.targets',
     '/opt/docfx/framework-views/framework-views.nginx.conf',
-    '/opt/docfx/framework-views/framework-views.Dockerfile'
+    '/opt/docfx/framework-views/framework-views.Dockerfile',
+    '/opt/docfx/framework-views/framework-views.Dockerfile.dockerignore'
 )
 foreach ($item in $requiredFiles) {
     if (!(Test-Path -LiteralPath $item)) { throw "Missing packaged asset: $item" }

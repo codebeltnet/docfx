@@ -134,6 +134,8 @@ try {
     Copy-Item -LiteralPath "$output/net10/api", "$docs/index.md", "$docs/toc.yml" -Destination $single -Recurse
     $build = (Get-Content -LiteralPath "$docs/docfx.json" -Raw | ConvertFrom-Json -AsHashtable).build
     $build.template[2] = '/opt/docfx/templates/ms-style'
+    $build.content[0].files += 'rtl.md'
+    Set-Content -LiteralPath "$single/rtl.md" -Value '---', '_lang: ar', '---', '# دليل', '## اختبار'
     @{ build = $build } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath "$single/docfx.json"
     docker run --rm --mount "type=bind,source=$single,target=/stage" -w /stage $BuilderImage docfx build docfx.json
     Copy-Item -LiteralPath "$single/_site" -Destination "$output/site/single" -Recurse
@@ -152,11 +154,9 @@ try {
     $config | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $singleConfig
     & "$repo/framework-views/Build-DocfxFrameworkViews.ps1" -DocfxConfig $singleConfig -OutputRoot $singleOutput
 
-    $imageContext = "$work/image"
-    New-Item -ItemType Directory -Path $imageContext | Out-Null
-    Move-Item -LiteralPath "$output/site", "$output/nginx.conf" -Destination $imageContext
+    $imageContext = $output
     $buildArguments = @(
-        '--quiet', '--file', "$repo/framework-views/framework-views.Dockerfile"
+        '--quiet', '--file', "$imageContext/framework-views.Dockerfile"
         if ($NginxImage) { '--build-arg', "NGINX_IMAGE=$NginxImage" }
         $imageContext
     )
@@ -191,6 +191,7 @@ map $status $test_retry_after { default ""; 429 30; 503 60; }
     $env:DOCFX_TEST_ORIGIN = "http://$endpoint"
     Push-Location $PSScriptRoot
     try {
+        dotnet run --file Test-Layout.cs -- "$env:DOCFX_TEST_ORIGIN/api/runtime/FrameworkFixture.Runtime.Widget.html"
         npm test
     } finally {
         Pop-Location

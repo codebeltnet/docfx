@@ -24,6 +24,17 @@ This is a patch release with no breaking changes that adds consumer site image o
 
 - Fixed mobile content container alignment in `templates/ms-style/public/ms-style.css` by adding `body.ms-style > main.ms-has-toc > .content` and `justify-self: stretch` so wide unbreakable tokens do not constrain the mobile action bar width.
 
+## [1.1.2] - 2026-12-11
+
+This is a patch release with no breaking changes that upgrades the packaged DocFX CLI to `2.82.0`, derives Pester DocFX version expectations from `Dockerfile`, updates the Cuemon acceptance fixture to `v11.0.1`, and refreshes documentation.
+
+### Changed
+
+- Upgraded the DocFX CLI version from `2.81.0` to `2.82.0` across `Dockerfile`, `framework-views/Build-DocfxFrameworkViews.ps1`, and `templates/ms-style/framework-views.compat`,
+- Updated Pester test suites (`tests/BuildAndPushDocfxImage.Tests.ps1`, `tests/ReleaseDelivery.Tests.ps1`, and `tests/framework-view/Build-DocfxFrameworkViews.Tests.ps1`) to derive DocFX version expectations from `Dockerfile` via `Get-DocfxDefaultVersion`,
+- Updated Cuemon acceptance test workflows (`.github/workflows/pr.yml` and `.github/workflows/release.yml`) and documentation (`tests/framework-view/README.md`) to clone the `v11.0.1` release tag instead of the pinned `v11.0.0/docfx` branch revision,
+- Updated `README.md`, `framework-views/README.md`, and `tests/framework-view/README.md` to reflect DocFX `2.82.0` installation, image tag examples, and local acceptance instructions.
+
 ## [1.1.1] - 2026-11-26
 
 This is a patch release that adds destination-aware framework view fallback routing and branded HTTP error pages with client-side recovery, expands unit, container, Playwright, and Cuemon acceptance tests, and enforces the six-tag versioned Docker image policy without `:latest`.
@@ -134,6 +145,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added support for running the DocFX build process in a container.
 
 [1.1.3]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.1.3
+[1.1.2]: https://github.com/codebeltnet/docfx/compare/v1.1.1..v1.1.2
 [1.1.1]: https://github.com/codebeltnet/docfx/compare/v1.1.0..v1.1.1
 [1.1.0]: https://github.com/codebeltnet/docfx/compare/v1.0.1..v1.1.0
 [1.0.1]: https://github.com/codebeltnet/docfx/compare/v1.0.0..v1.0.1

@@ -1,7 +1,7 @@
 {{!Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.}}
 
 <h1 id="{{id}}" data-uid="{{uid}}" class="text-break">
-  {{>partials/title}}
+  <span dir="auto">{{>partials/title}}</span>
 </h1>
 
 <h2 class="ms-definition" id="{{id}}_definition">Definition</h2>

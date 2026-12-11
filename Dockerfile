@@ -48,6 +48,7 @@ COPY --from=dotnet-sdk /root/.dotnet/tools /root/.dotnet/tools
 
 COPY --from=template-build /opt/docfx/templates /opt/docfx/templates
 COPY framework-views /opt/docfx/framework-views
+COPY tools/Build-FrameworkViewImage.ps1 /opt/docfx/tools/
 
 RUN mkdir -p /build/docfx \
     && cp -r /opt/docfx/templates /build/docfx/

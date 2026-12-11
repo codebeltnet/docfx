@@ -464,6 +464,33 @@ for (const colorScheme of ['light', 'dark']) {
     });
 }
 
+test('modern direction, localized anchors and API titles survive the template overrides', async ({ page }) => {
+    await page.goto('/single/rtl.html');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('article h1')).toContainText('دليل');
+    const navigation = page.locator('#navbar a').first();
+    await expect(navigation).toBeVisible();
+    await expect(navigation).toHaveCSS('direction', 'rtl');
+    await expect(page.locator('article')).toHaveCSS('direction', 'rtl');
+    const heading = await page.locator('article h1').evaluate(h => {
+        const range = document.createRange();
+        range.selectNodeContents(h);
+        return range.getBoundingClientRect().right - h.getBoundingClientRect().left;
+    });
+    expect(heading).toBeGreaterThan((await page.locator('article h1').boundingBox()).width / 2);
+    await expect(page.locator('body')).toHaveCSS('direction', 'rtl');
+    await expect(page.locator('link[href$="docfx.rtl.min.css"]')).toHaveCount(1);
+    await expect(page.locator('link[href$="/docfx.min.css"]')).toHaveCount(0);
+    await navigation.click();
+    await expect(page).not.toHaveURL(/rtl\.html$/);
+    await page.goto(widget);
+    await expect(page.locator('article h1 span[dir="auto"]')).toContainText('Widget');
+    await expect(page.locator('article .anchorjs-link').first()).toHaveAccessibleName('Anchor');
+    for (const key of ['pagePrev', 'pageNext']) {
+        await expect(page.locator(`meta[name="loc:${key}"]`)).toHaveAttribute('content', /\S/);
+    }
+});
+
 test('a normal single-framework site uses native navigation and search', async ({ page }) => {
     await page.goto('/single' + widget);
     await expect(page.locator('meta[name="docfx:framework-api"]')).toHaveCount(0);

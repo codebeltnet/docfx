@@ -174,7 +174,9 @@ try {
             $view = $framework.view
             $views[$view] = [ordered]@{ tfm = $framework.tfm; directory = $framework.directory; xref = "/xrefmap.yml?view=$view"; projects = @() }
         }
+        $packaging = @("framework-views.Dockerfile", "framework-views.Dockerfile.dockerignore")
         $generated = @(
+            $packaging
             'site', 'nginx.conf'
             foreach ($project in $projects.Values) { "restore-$($project.id).log" }
             foreach ($entry in $views.Values) {
@@ -312,6 +314,7 @@ try {
         Replace('__VIEWS__', ($routes -join "`n")).Replace('__SEARCH__', ($searchRoutes -join "`n")).
         Replace('__FALLBACK__', ($fallbackRoutes -join "`n")).
         Replace('__ERROR_STATUS__', ($errorStatuses -join ' ')) | Set-Content -LiteralPath "$work/nginx.conf"
+    foreach ($file in $packaging) { Copy-Item -LiteralPath "$PSScriptRoot/$file" -Destination $work }
     Write-Host "Site: $site"
 } finally {
     $outputLock.Dispose()

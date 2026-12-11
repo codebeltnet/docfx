@@ -98,6 +98,7 @@ $requiredFiles = @(
     '/opt/docfx/templates/ms-style/framework-views.compat',
     '/opt/docfx/templates/ms-style/public/framework-view.js',
     '/build/docfx/templates/ms-style/framework-views.compat',
+    '/opt/docfx/tools/Build-FrameworkViewImage.ps1',
     '/opt/docfx/framework-views/Build-DocfxFrameworkViews.ps1',
     '/opt/docfx/framework-views/FrameworkViewConventions.ps1',
     '/opt/docfx/framework-views/DocfxMetadata.ps1',
@@ -107,7 +108,8 @@ $requiredFiles = @(
     '/opt/docfx/framework-views/Resolve-DocfxProjects.cs',
     '/opt/docfx/framework-views/KeepCrossTargetReferences.targets',
     '/opt/docfx/framework-views/framework-views.nginx.conf',
-    '/opt/docfx/framework-views/framework-views.Dockerfile'
+    '/opt/docfx/framework-views/framework-views.Dockerfile',
+    '/opt/docfx/framework-views/framework-views.Dockerfile.dockerignore'
 )
 foreach ($item in $requiredFiles) {
     if (!(Test-Path -LiteralPath $item)) { throw "Missing packaged asset: $item" }

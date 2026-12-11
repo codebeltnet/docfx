@@ -2,3 +2,4 @@
 !Dockerfile
 !templates/ms-style/**
 !framework-views/**
+!tools/Build-FrameworkViewImage.ps1

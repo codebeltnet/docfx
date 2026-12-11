@@ -16,7 +16,7 @@ $suites = @(
     @{
         Name       = 'framework-views'
         Tests      = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'tests/framework-view') -Filter '*.Tests.ps1' -File | Sort-Object FullName | Select-Object -ExpandProperty FullName)
-        Coverage   = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'framework-views') -Filter '*.ps1' -File | Sort-Object FullName | Select-Object -ExpandProperty FullName)
+        Coverage   = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'framework-views') -Filter '*.ps1' -File | Sort-Object FullName | Select-Object -ExpandProperty FullName) + (Join-Path $repoRoot 'tools/Build-FrameworkViewImage.ps1')
         OutputFile = Join-Path $CoverageOutputDir 'docfx-framework-views-coverage.xml'
     }
     @{

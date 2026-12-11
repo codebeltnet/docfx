@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-12
+
+This is a patch release with no breaking changes that adds consumer site image orchestration and packaging, adds RTL and localization support to the ms-style template, fixes mobile content stretch alignment, and expands layout and container verification.
+
+### Added
+
+- Added consumer site image orchestration (`tools/Build-FrameworkViewImage.ps1`) and packaging ignore rules (`framework-views/framework-views.Dockerfile.dockerignore`) to stage local Git `HEAD` revisions, non-`.snk` tracked and untracked files, explicit `-Include` inputs, and optional `-Properties` overrides into an isolated container build and multi-platform `docker buildx build` image,
+- Added automated verification suites (`tests/framework-view/Build-FrameworkViewImage.Tests.ps1` and `tests/framework-view/Test-Layout.cs`) covering consumer image staging, `.snk` and build-output exclusions, property merging, and Playwright for .NET responsive layout assertions at `390`, `768`, and `1280` pixel viewports.
+
+### Changed
+
+- Updated `framework-views/Build-DocfxFrameworkViews.ps1` to copy `framework-views.Dockerfile` and `framework-views.Dockerfile.dockerignore` into the generated output root and record them in `.docfx-framework-views`,
+- Updated `templates/ms-style` (`templates/ms-style/layout/_master.tmpl`, `templates/ms-style/partials/class.header.tmpl.partial`, and `templates/ms-style/partials/class.memberpage.tmpl.partial`) to add RTL `dir` and `docfx.rtl.min.css` selection, `loc:` meta tags and `{{__global.*}}` localized `aria-label` and title attributes, `dir="auto"` on API headings, and `partials/class.seealso` delegation,
+- Updated verification suites (`tests/Test-DocfxContainer.ps1`, `tests/framework-view/Build-DocfxFrameworkViews.Tests.ps1`, `tests/framework-view/Test-FrameworkView.ps1`, `tests/framework-view/fixture/Runtime/Widget.cs`, and `tests/framework-view/framework-view.spec.js`) to assert packaged `.dockerignore` output, run `Test-Layout.cs` against the built site image, exercise long unbroken code identifiers, and verify RTL stylesheet selection, `span[dir="auto"]`, and localization metadata,
+- Updated documentation (`framework-views/README.md` and `tests/framework-view/README.md`) to cover `Build-FrameworkViewImage.ps1`, responsive layout acceptance testing, and DocFX `2.82.0` references.
+
+### Fixed
+
+- Fixed mobile content container alignment in `templates/ms-style/public/ms-style.css` by adding `body.ms-style > main.ms-has-toc > .content` and `justify-self: stretch` so wide unbreakable tokens do not constrain the mobile action bar width.
+
 ## [1.1.1] - 2026-11-26
 
 This is a patch release that adds destination-aware framework view fallback routing and branded HTTP error pages with client-side recovery, expands unit, container, Playwright, and Cuemon acceptance tests, and enforces the six-tag versioned Docker image policy without `:latest`.
@@ -113,6 +133,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.1.3]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.1.3
 [1.1.1]: https://github.com/codebeltnet/docfx/compare/v1.1.0..v1.1.1
 [1.1.0]: https://github.com/codebeltnet/docfx/compare/v1.0.1..v1.1.0
 [1.0.1]: https://github.com/codebeltnet/docfx/compare/v1.0.0..v1.0.1

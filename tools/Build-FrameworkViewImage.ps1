@@ -1,4 +1,4 @@
-#requires -Version 7.0
+#requires -Version 7.3
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $Image,
@@ -29,13 +29,7 @@ Assert-SafeOutputPath $output
 if ((Test-PathWithin $output $root) -or (Test-PathWithin "$root/.docfx" $output)) {
     throw 'Use a dedicated output directory outside .docfx.'
 }
-$work = Join-Path ([IO.Path]::GetTempPath()) "docfx-input-$([guid]::NewGuid().ToString('N'))"
-New-Item -ItemType Directory -Path $work | Out-Null
-if (-not $IsWindows) {
-    # The staged tree can contain explicitly included secrets (e.g. a signing
-    # key); keep it owner-only where the shared temp directory is listable.
-    [IO.DirectoryInfo]::new($work).UnixFileMode = ([IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
-}
+$work = [IO.Directory]::CreateTempSubdirectory("docfx-input-").FullName
 try {
     # Keep HEAD, tags and history without copying host Git config, hooks or linked worktree paths.
     Invoke-Checked git clone --quiet --no-checkout --no-hardlinks -- . $work

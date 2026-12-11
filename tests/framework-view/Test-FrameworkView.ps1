@@ -191,7 +191,8 @@ map $status $test_retry_after { default ""; 429 30; 503 60; }
     $env:DOCFX_TEST_ORIGIN = "http://$endpoint"
     Push-Location $PSScriptRoot
     try {
-        dotnet run --file Test-Layout.cs -- "$env:DOCFX_TEST_ORIGIN/api/runtime/FrameworkFixture.Runtime.Widget.html"
+        $widget = 'api/runtime/FrameworkFixture.Runtime.Widget.html'
+        dotnet run --file Test-Layout.cs -- "$env:DOCFX_TEST_ORIGIN/$widget" "$env:DOCFX_TEST_SINGLE_ORIGIN/$widget"
         npm test
     } finally {
         Pop-Location

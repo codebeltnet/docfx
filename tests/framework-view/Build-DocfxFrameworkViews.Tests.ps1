@@ -92,7 +92,7 @@ Describe 'Framework view build with stubbed tools' {
         $output = "$fixture/output"
         $cache = "$fixture/cache"
         $cli = "$fixture/docfx.ps1"
-        $store = (New-Item -ItemType Directory -Path "$fixture/.store/docfx/2.81.0/docfx/2.81.0/tools/net10.0/any").FullName
+        $store = (New-Item -ItemType Directory -Path "$fixture/.store/docfx/2.82.0/docfx/2.82.0/tools/net10.0/any").FullName
         New-Item -ItemType File -Path "$store/Docfx.Glob.dll", "$fixture/Library.csproj" | Out-Null
         $settings = @{ metadata = @(@{ dest = 'api' }); build = @{ template = @('default', 'modern', 'templates/ms-style') } }
         ConvertTo-Json $settings -Depth 5 | Set-Content -LiteralPath $config
@@ -104,7 +104,7 @@ switch ($args[0]) {
         switch ($scenario) {
             'CLI version failure' { $global:LASTEXITCODE = 1 }
             'wrong CLI version' { '2.80.0' }
-            default { '2.81.0' }
+            default { '2.82.0' }
         }
     }
     'metadata' {
@@ -253,7 +253,7 @@ switch ($args[0]) {
                 $settings.build.template = @($template)
                 if ($scenario -eq 'stale template contract') { Set-Content -LiteralPath "$template/framework-views.compat" 'stale' }
                 if ($scenario -eq 'missing selector script') {
-                    Set-Content -LiteralPath "$template/framework-views.compat" 'framework-views-v1/docfx-2.81.0'
+                    Set-Content -LiteralPath "$template/framework-views.compat" 'framework-views-v1/docfx-2.82.0'
                 }
             }
             'invalid output lock' { New-Item -ItemType Directory -Path "$output/.docfx-framework-views.lock" | Out-Null }

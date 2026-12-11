@@ -17,11 +17,11 @@ BeforeAll {
     $amd64Config = 'sha256:' + ('2' * 64)
     $arm64Config = 'sha256:' + ('3' * 64)
     $validTags = @(
-        'codebeltnet/docfx:2.81.0-v1.1.0'
-        'codebeltnet/docfx:2.81-v1.1.0'
+        'codebeltnet/docfx:2.82.0-v1.1.0'
+        'codebeltnet/docfx:2.82-v1.1.0'
         'codebeltnet/docfx:2-v1.1.0'
-        'codebeltnet/docfx:2.81.0'
-        'codebeltnet/docfx:2.81'
+        'codebeltnet/docfx:2.82.0'
+        'codebeltnet/docfx:2.82'
         'codebeltnet/docfx:2'
     )
     $validEngineTags = $validTags[0..2]
@@ -44,7 +44,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
         }
 
         It 'verifies repository DocFX version consistency and detects drift' {
-            Test-DocfxVersionConsistency -RootPath $repoRoot | Should -Be '2.81.0'
+            Test-DocfxVersionConsistency -RootPath $repoRoot | Should -Be '2.82.0'
 
             $missingRoot = Join-Path $TestDrive 'missing-dockerfile'
             New-Item -ItemType Directory -Path $missingRoot -Force | Out-Null
@@ -55,12 +55,12 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
             Set-Content -LiteralPath "$driftRoot/Dockerfile" 'FROM scratch'
             { Get-DocfxDefaultVersion -RootPath $driftRoot } | Should -Throw '*Dockerfile does not declare*ARG DOCFX_VERSION*'
 
-            Set-Content -LiteralPath "$driftRoot/Dockerfile" 'ARG DOCFX_VERSION=2.81.0'
+            Set-Content -LiteralPath "$driftRoot/Dockerfile" 'ARG DOCFX_VERSION=2.82.0'
             Set-Content -LiteralPath "$driftRoot/framework-views/Build-DocfxFrameworkViews.ps1" '$supportedDocfx = ''2.80.0'''
-            Set-Content -LiteralPath "$driftRoot/templates/ms-style/framework-views.compat" 'framework-views-v1/docfx-2.81.0'
+            Set-Content -LiteralPath "$driftRoot/templates/ms-style/framework-views.compat" 'framework-views-v1/docfx-2.82.0'
             { Test-DocfxVersionConsistency -RootPath $driftRoot } | Should -Throw '*Build-DocfxFrameworkViews.ps1*'
 
-            Set-Content -LiteralPath "$driftRoot/framework-views/Build-DocfxFrameworkViews.ps1" '$supportedDocfx = ''2.81.0'''
+            Set-Content -LiteralPath "$driftRoot/framework-views/Build-DocfxFrameworkViews.ps1" '$supportedDocfx = ''2.82.0'''
             Set-Content -LiteralPath "$driftRoot/templates/ms-style/framework-views.compat" 'framework-views-v1/docfx-2.80.0'
             { Test-DocfxVersionConsistency -RootPath $driftRoot } | Should -Throw '*framework-views.compat*'
         }
@@ -171,13 +171,13 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
 
             try {
                 Mock -ModuleName DocfxImage Invoke-Skopeo { return $global:DocfxRawBytes }
-                Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.81.0-v1.1.0' | Should -Be $expectedHash
+                Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.82.0-v1.1.0' | Should -Be $expectedHash
 
                 Mock -ModuleName DocfxImage Invoke-Skopeo { throw 'skopeo inspect exited with code 1: manifest unknown' }
-                Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.81.0-v1.1.0' | Should -BeNullOrEmpty
+                Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.82.0-v1.1.0' | Should -BeNullOrEmpty
 
                 Mock -ModuleName DocfxImage Invoke-Skopeo { throw 'skopeo inspect exited with code 1: unauthorized: authentication required' }
-                { Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.81.0-v1.1.0' } | Should -Throw '*Could not inspect registry reference*unauthorized*'
+                { Get-RegistryManifestDigest -Reference 'codebeltnet/docfx:2.82.0-v1.1.0' } | Should -Throw '*Could not inspect registry reference*unauthorized*'
             } finally {
                 Remove-Variable DocfxRawBytes -Scope Global -ErrorAction SilentlyContinue
             }
@@ -227,7 +227,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
             $base = @{
                 ArchivePath         = $global:DocfxPromoState.ArchiveFile
                 EngineVersion       = '1.1.0'
-                DocfxVersion        = '2.81.0'
+                DocfxVersion        = '2.82.0'
                 Revision            = $validRevision
                 Tags                = $validTags
                 EngineQualifiedTags = $validEngineTags
@@ -247,22 +247,22 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
         It 'rejects conflicting engine-qualified tag digest and accepts matching digest for idempotent retry' {
             Mock -ModuleName DocfxImage Get-RegistryManifestDigest {
                 param($Reference)
-                if ($Reference -ceq 'codebeltnet/docfx:2.81-v1.1.0') { return $global:DocfxPromoState.ConflictDigest }
+                if ($Reference -ceq 'codebeltnet/docfx:2.82-v1.1.0') { return $global:DocfxPromoState.ConflictDigest }
                 return $null
             }
             {
-                Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+                Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                     -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags -Platform 'amd64' -ExpectedIndexDigest $global:DocfxPromoState.ComputedDigest
             } | Should -Throw '*Engine-qualified tag conflict*Refusing to overwrite*'
 
             Mock -ModuleName DocfxImage Get-RegistryManifestDigest { return $null }
             {
-                Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+                Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                     -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags -RequireEngineTagsPresent
             } | Should -Throw '*is absent in the registry before convenience tag promotion*'
 
             Mock -ModuleName DocfxImage Get-RegistryManifestDigest { return $global:DocfxPromoState.ComputedDigest }
-            $res = Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+            $res = Test-DocfxPromotionPreflight -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                 -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags -RequireEngineTagsPresent
             $res.IndexDigest | Should -Be $global:DocfxPromoState.ComputedDigest
         }
@@ -273,7 +273,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
         ) {
             $tags = @($validTags | ForEach-Object { $_.Replace('codebeltnet/docfx', $Repository) })
             $engineTags = $tags[0..2]
-            $global:DocfxPromoState.Registry["${Repository}:2.81.0-v1.1.0"] = $global:DocfxPromoState.ComputedDigest
+            $global:DocfxPromoState.Registry["${Repository}:2.82.0-v1.1.0"] = $global:DocfxPromoState.ComputedDigest
 
             Mock -ModuleName DocfxImage Get-RegistryManifestDigest {
                 param($Reference)
@@ -301,7 +301,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
                 $result = Publish-DocfxOciArchive `
                     -ArchivePath $global:DocfxPromoState.ArchiveFile `
                     -EngineVersion '1.1.0' `
-                    -DocfxVersion '2.81.0' `
+                    -DocfxVersion '2.82.0' `
                     -Revision $validRevision `
                     -Tags $tags `
                     -EngineQualifiedTags $engineTags `
@@ -315,11 +315,11 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
             $result | Should -BeOfType [pscustomobject]
             $result.Published.Count | Should -Be 6
             $global:DocfxPromoState.Events | Should -Be @(
-                "push:${Repository}:2.81-v1.1.0"
+                "push:${Repository}:2.82-v1.1.0"
                 "push:${Repository}:2-v1.1.0"
                 'before-convenience'
-                "push:${Repository}:2.81.0"
-                "push:${Repository}:2.81"
+                "push:${Repository}:2.82.0"
+                "push:${Repository}:2.82"
                 "push:${Repository}:2"
                 "verify-download:docker://$Repository@$($global:DocfxPromoState.ComputedDigest)"
             )
@@ -334,7 +334,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
                 return $global:DocfxPromoState.ConflictDigest
             }
             {
-                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                     -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags
             } | Should -Throw '*Engine-qualified tag conflict*Refusing to overwrite*'
 
@@ -344,7 +344,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
                 if ($Arguments[0] -ceq 'inspect') { return [Text.Encoding]::UTF8.GetBytes('rewritten-bytes') }
             }
             {
-                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                     -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags
             } | Should -Throw '*Registry OCI index digest changed*'
 
@@ -358,7 +358,7 @@ Describe 'DocfxImage shared module contracts and OCI promotion safeguards' {
                 }
             }
             {
-                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.81.0' `
+                Publish-DocfxOciArchive -ArchivePath $global:DocfxPromoState.ArchiveFile -EngineVersion '1.1.0' -DocfxVersion '2.82.0' `
                     -Revision $validRevision -Tags $validTags -EngineQualifiedTags $validEngineTags
             } | Should -Throw '*Registry OCI index digest changed*'
         }
@@ -410,7 +410,7 @@ Describe 'Invoke-DocfxRelease CI/CD lifecycle orchestration' {
             Mock Get-DocfxSourceRevision { return ('a' * 40) }
             $out = & $releaseScript -Command ValidateTag
             $out | Should -BeLike '*Validated release tag v1.1.0*'
-            (Get-Content -LiteralPath $env:GITHUB_OUTPUT -Raw) | Should -BeLike '*engine-version=1.1.0*docfx-version=2.81.0*'
+            (Get-Content -LiteralPath $env:GITHUB_OUTPUT -Raw) | Should -BeLike '*engine-version=1.1.0*docfx-version=2.82.0*'
 
             $env:GITHUB_SHA = 'b' * 40
             { & $releaseScript -Command ValidateTag } | Should -Throw '*does not match GITHUB_SHA*'
@@ -429,7 +429,7 @@ Describe 'Invoke-DocfxRelease CI/CD lifecycle orchestration' {
                 Set-Content -LiteralPath $archivePath "archive-$cpu"
                 $cfg = if ($cpu -ceq 'amd64') { $amd64Config } else { $arm64Config }
                 @{
-                    DocfxVersion        = '2.81.0'
+                    DocfxVersion        = '2.82.0'
                     EngineVersion       = '1.1.0'
                     Repository          = 'codebeltnet/docfx'
                     SourceRepository    = 'https://github.com/codebeltnet/docfx'
@@ -615,7 +615,7 @@ Describe 'Invoke-DocfxRelease CI/CD lifecycle orchestration' {
 
             $script:releaseMetaObj = @{
                 ReleaseTag          = 'v1.1.0'
-                DocfxVersion        = '2.81.0'
+                DocfxVersion        = '2.82.0'
                 EngineVersion       = '1.1.0'
                 SourceCommit        = $validRevision
                 SourceRepository    = 'https://github.com/codebeltnet/docfx'
@@ -630,8 +630,8 @@ Describe 'Invoke-DocfxRelease CI/CD lifecycle orchestration' {
                 ReleaseRunAttempt   = '1'
                 Pieces              = @(@{ Name = 'docfx.oci.part000'; Sha256 = $partHash; Size = $partSize })
                 Verification        = @(
-                    @{ Platform = 'linux/amd64'; Architecture = 'amd64'; NativeVerified = $true; DocfxVersion = '2.81.0'; EngineVersion = '1.1.0'; SourceCommit = $validRevision; Tags = $validTags; ConvenienceTags = $validConvenienceTags; EngineQualifiedTags = $validEngineTags; SizeBytes = 1000; OciArchiveBytes = 500 }
-                    @{ Platform = 'linux/arm64'; Architecture = 'arm64'; NativeVerified = $true; DocfxVersion = '2.81.0'; EngineVersion = '1.1.0'; SourceCommit = $validRevision; Tags = $validTags; ConvenienceTags = $validConvenienceTags; EngineQualifiedTags = $validEngineTags; SizeBytes = 1000; OciArchiveBytes = 500 }
+                    @{ Platform = 'linux/amd64'; Architecture = 'amd64'; NativeVerified = $true; DocfxVersion = '2.82.0'; EngineVersion = '1.1.0'; SourceCommit = $validRevision; Tags = $validTags; ConvenienceTags = $validConvenienceTags; EngineQualifiedTags = $validEngineTags; SizeBytes = 1000; OciArchiveBytes = 500 }
+                    @{ Platform = 'linux/arm64'; Architecture = 'arm64'; NativeVerified = $true; DocfxVersion = '2.82.0'; EngineVersion = '1.1.0'; SourceCommit = $validRevision; Tags = $validTags; ConvenienceTags = $validConvenienceTags; EngineQualifiedTags = $validEngineTags; SizeBytes = 1000; OciArchiveBytes = 500 }
                 )
             }
             $relJsonFile = Join-Path $script:assetStore 'docfx-release.json'

@@ -61,7 +61,7 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
                 ImageLabels        = @{
                     'org.opencontainers.image.version'  = '1.1.0'
                     'net.codebelt.docfx.engine.version' = '1.1.0'
-                    'net.codebelt.docfx.cli.version'    = '2.81.0'
+                    'net.codebelt.docfx.cli.version'    = '2.82.0'
                     'org.opencontainers.image.revision' = $validRevision
                 }
             }
@@ -165,17 +165,17 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
             $plan = & $buildScript -EngineVersion '1.1.0' -BuildOnly -Platform 'linux/amd64' -WhatIf -PassThru
 
             $global:DocfxBuildTestState.DockerCalls.Count | Should -Be 0
-            $plan.DocfxVersion | Should -Be '2.81.0'
+            $plan.DocfxVersion | Should -Be '2.82.0'
             $plan.EngineVersion | Should -Be '1.1.0'
             $plan.Repository | Should -Be 'codebeltnet/docfx'
             $plan.EngineQualifiedTags | Should -Be @(
-                'codebeltnet/docfx:2.81.0-v1.1.0'
-                'codebeltnet/docfx:2.81-v1.1.0'
+                'codebeltnet/docfx:2.82.0-v1.1.0'
+                'codebeltnet/docfx:2.82-v1.1.0'
                 'codebeltnet/docfx:2-v1.1.0'
             )
             $plan.ConvenienceTags | Should -Be @(
-                'codebeltnet/docfx:2.81.0'
-                'codebeltnet/docfx:2.81'
+                'codebeltnet/docfx:2.82.0'
+                'codebeltnet/docfx:2.82'
                 'codebeltnet/docfx:2'
             )
             $plan.Tags | Should -HaveCount 6
@@ -193,11 +193,11 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
             $tags = Get-ArgumentValues $buildArgs '--tag'
             $labels = Get-ArgumentValues $buildArgs '--label'
 
-            $tags | Should -Be @('docfx-local:2.81.0', 'docfx-local:2.81', 'docfx-local:2')
+            $tags | Should -Be @('docfx-local:2.82.0', 'docfx-local:2.82', 'docfx-local:2')
             $tags | Should -Not -Contain 'docfx-local:latest'
             $buildArgs | Should -Contain '--load'
             $buildArgs | Should -Not -Contain '--push'
-            $labels | Should -Contain 'net.codebelt.docfx.cli.version=2.81.0'
+            $labels | Should -Contain 'net.codebelt.docfx.cli.version=2.82.0'
             $labels | Should -Contain "org.opencontainers.image.revision=$validRevision"
             ($labels | Where-Object { $_ -like 'org.opencontainers.image.version=*' }) | Should -BeNullOrEmpty
             ($labels | Where-Object { $_ -like 'net.codebelt.docfx.engine.version=*' }) | Should -BeNullOrEmpty
@@ -216,18 +216,18 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
             $buildArgValues = Get-ArgumentValues $buildArgs '--build-arg'
 
             $tags | Should -Be @(
-                'docfx-local:2.81.0-v1.1.0'
-                'docfx-local:2.81-v1.1.0'
+                'docfx-local:2.82.0-v1.1.0'
+                'docfx-local:2.82-v1.1.0'
                 'docfx-local:2-v1.1.0'
-                'docfx-local:2.81.0'
-                'docfx-local:2.81'
+                'docfx-local:2.82.0'
+                'docfx-local:2.82'
                 'docfx-local:2'
             )
             $labels | Should -Contain 'org.opencontainers.image.version=1.1.0'
             $labels | Should -Contain 'net.codebelt.docfx.engine.version=1.1.0'
-            $labels | Should -Contain 'net.codebelt.docfx.cli.version=2.81.0'
+            $labels | Should -Contain 'net.codebelt.docfx.cli.version=2.82.0'
             $labels | Should -Contain "org.opencontainers.image.revision=$validRevision"
-            $buildArgValues | Should -Contain 'DOCFX_VERSION=2.81.0'
+            $buildArgValues | Should -Contain 'DOCFX_VERSION=2.82.0'
             $buildArgValues | Should -Contain 'DOTNET_VERSION=10.0'
             $buildArgValues | Should -Contain 'FRAMEWORK_SDK_IMAGE=example.invalid/sdk:11-amd64'
             $buildArgValues | Should -Contain 'FRAMEWORK_SDK_ARM64_IMAGE=example.invalid/sdk:11-arm64'
@@ -282,22 +282,22 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
             $record = & $buildScript -BuildOnly -EngineVersion '1.1.0' -Platform 'linux/amd64' -RequireNative -SkipContainerTest `
                 -ArchivePath $archivePath -MetadataFile $metadataPath -PassThru
 
-            $record.DocfxVersion | Should -Be '2.81.0'
+            $record.DocfxVersion | Should -Be '2.82.0'
             $record.EngineVersion | Should -Be '1.1.0'
             $record.Platform | Should -Be 'linux/amd64'
             $record.ConfigDigest | Should -Be ('sha256:' + ('5' * 64))
             $record.NativeVerified | Should -BeFalse
             $record.Tags | Should -Be @(
-                'codebeltnet/docfx:2.81.0-v1.1.0'
-                'codebeltnet/docfx:2.81-v1.1.0'
+                'codebeltnet/docfx:2.82.0-v1.1.0'
+                'codebeltnet/docfx:2.82-v1.1.0'
                 'codebeltnet/docfx:2-v1.1.0'
-                'codebeltnet/docfx:2.81.0'
-                'codebeltnet/docfx:2.81'
+                'codebeltnet/docfx:2.82.0'
+                'codebeltnet/docfx:2.82'
                 'codebeltnet/docfx:2'
             )
             $record.ConvenienceTags | Should -Be @(
-                'codebeltnet/docfx:2.81.0'
-                'codebeltnet/docfx:2.81'
+                'codebeltnet/docfx:2.82.0'
+                'codebeltnet/docfx:2.82'
                 'codebeltnet/docfx:2'
             )
             $record.Tags | Should -Not -Contain 'codebeltnet/docfx:latest'
@@ -346,9 +346,9 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
         It 'generates independent tags for <CaseName>' -ForEach @(
             @{
                 CaseName = 'engine patch bump with same CLI'
-                Docfx    = '2.81.0'
+                Docfx    = '2.82.0'
                 Engine   = '1.1.1'
-                Expected = @('docfx:2.81.0-v1.1.1', 'docfx:2.81-v1.1.1', 'docfx:2-v1.1.1', 'docfx:2.81.0', 'docfx:2.81', 'docfx:2')
+                Expected = @('docfx:2.82.0-v1.1.1', 'docfx:2.82-v1.1.1', 'docfx:2-v1.1.1', 'docfx:2.82.0', 'docfx:2.82', 'docfx:2')
             }
             @{
                 CaseName = 'future major CLI and engine versions'
@@ -358,9 +358,9 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
             }
             @{
                 CaseName = 'prerelease engine does not move floating convenience tags'
-                Docfx    = '2.81.0'
+                Docfx    = '2.82.0'
                 Engine   = '1.2.0-rc.1'
-                Expected = @('docfx:2.81.0-v1.2.0-rc.1', 'docfx:2.81-v1.2.0-rc.1', 'docfx:2-v1.2.0-rc.1')
+                Expected = @('docfx:2.82.0-v1.2.0-rc.1', 'docfx:2.82-v1.2.0-rc.1', 'docfx:2-v1.2.0-rc.1')
             }
             @{
                 CaseName = 'prerelease CLI with stable engine emits only exact CLI tags'
@@ -404,18 +404,18 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
 
         It 'rejects invalid DocfxVersion <Version>' -ForEach @(
             @{ Version = ''; Expected = '*DocfxVersion must not be empty*' }
-            @{ Version = 'v2.81.0'; Expected = "*without a leading 'v'*" }
-            @{ Version = '2.81.0+sha.abc'; Expected = '*build metadata*' }
-            @{ Version = '2.81'; Expected = '*valid Semantic Version*' }
+            @{ Version = 'v2.82.0'; Expected = "*without a leading 'v'*" }
+            @{ Version = '2.82.0+sha.abc'; Expected = '*build metadata*' }
+            @{ Version = '2.82'; Expected = '*valid Semantic Version*' }
         ) {
             { & $buildScript -DocfxVersion $Version } | Should -Throw $Expected
             $global:DocfxBuildTestState.DockerCalls.Count | Should -Be 0
         }
 
         It 'rejects combined tags exceeding 128 characters or conflicting convenience tags' {
-            $longCli = '2.81.0-' + ('a' * 116)
+            $longCli = '2.82.0-' + ('a' * 116)
             { & $buildScript -DocfxVersion $longCli -EngineVersion '1.1.0' } | Should -Throw '*violates Docker tag constraints*maximum 128*'
-            { & $buildScript -DocfxVersion '2.81.0-v1.1.0' -EngineVersion '1.1.0' } | Should -Throw '*conflicts with the engine-qualified*'
+            { & $buildScript -DocfxVersion '2.82.0-v1.1.0' -EngineVersion '1.1.0' } | Should -Throw '*conflicts with the engine-qualified*'
         }
 
         It 'rejects invalid Docker repository names' {
@@ -443,15 +443,15 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
         }
 
         It 'refuses to reassign an already published engine-qualified tag on a custom registry' {
-            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.81-v1.1.0'] = @{
+            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.82-v1.1.0'] = @{
                 ExitCode = 0
                 Output   = '{"digest":"sha256:' + ('9' * 64) + '"}'
             }
 
             { & $buildScript -ContainerRegistry 'localhost:5000/team/' -EngineVersion '1.1.0' -Publish } |
-                Should -Throw "*localhost:5000/team/docfx:2.81-v1.1.0*already exists*Refusing to reassign*"
+                Should -Throw "*localhost:5000/team/docfx:2.82-v1.1.0*already exists*Refusing to reassign*"
 
-            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.81.0-v1.1.0'] = @{
+            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.82.0-v1.1.0'] = @{
                 ExitCode = 0
                 Output   = '{}'
             }
@@ -460,7 +460,7 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
         }
 
         It 'fails closed on unexpected registry errors during preflight' {
-            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.81.0-v1.1.0'] = @{
+            $global:DocfxBuildTestState.DockerState.PreflightResponses['localhost:5000/team/docfx:2.82.0-v1.1.0'] = @{
                 ExitCode = 1
                 Output   = 'ERROR: unauthorized: authentication required'
             }
@@ -471,23 +471,23 @@ Describe 'BuildAndPushDocfxImage versioning, OCI build-only, and safeguards' {
 
         It 'publishes once to a custom registry, checks all six tags, verifies both platforms and OCI labels' {
             $output = & $buildScript -ContainerRegistry 'localhost:5000/team/' -EngineVersion '1.1.0' -Publish
-            $output | Should -BeExactly "localhost:5000/team/docfx:2.81.0-v1.1.0@$validIndexDigest"
+            $output | Should -BeExactly "localhost:5000/team/docfx:2.82.0-v1.1.0@$validIndexDigest"
 
             $pushBuildCall = @($global:DocfxBuildTestState.DockerCalls | Where-Object { $_[0] -ceq 'buildx' -and $_[1] -ceq 'build' })[0]
             $pushedTags = Get-ArgumentValues $pushBuildCall '--tag'
             $pushedTags | Should -Be @(
-                'localhost:5000/team/docfx:2.81.0-v1.1.0'
-                'localhost:5000/team/docfx:2.81-v1.1.0'
+                'localhost:5000/team/docfx:2.82.0-v1.1.0'
+                'localhost:5000/team/docfx:2.82-v1.1.0'
                 'localhost:5000/team/docfx:2-v1.1.0'
-                'localhost:5000/team/docfx:2.81.0'
-                'localhost:5000/team/docfx:2.81'
+                'localhost:5000/team/docfx:2.82.0'
+                'localhost:5000/team/docfx:2.82'
                 'localhost:5000/team/docfx:2'
             )
 
             $global:DocfxBuildTestState.DockerState.HasPushed = $false
             $global:DocfxBuildTestState.DockerState.IndexMediaType = 'application/vnd.docker.distribution.manifest.list.v2+json'
             $output2 = & $buildScript -ContainerRegistry '' -Tag 'docfx' -EngineVersion '1.1.0' -Publish
-            $output2 | Should -BeExactly "docfx:2.81.0-v1.1.0@$validIndexDigest"
+            $output2 | Should -BeExactly "docfx:2.82.0-v1.1.0@$validIndexDigest"
         }
 
         It 'diagnoses post-publish verification failures on custom registries for <Scenario>' -ForEach @(

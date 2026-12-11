@@ -6,19 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.2.0] - 2026-12-12
 
-This is a minor release with no breaking changes that adds consumer site image orchestration and packaging, adds RTL and localization support to the ms-style template, fixes mobile content stretch alignment, and expands layout and container verification.
+This is a minor release with no breaking changes that adds consumer site image orchestration and packaging, adds RTL and localization support to the ms-style template, fixes mobile content stretch alignment, and expands layout, unit, and xUnit acceptance verification.
 
 ### Added
 
-- Added consumer site image orchestration (`tools/Build-FrameworkViewImage.ps1`) and packaging ignore rules (`framework-views/framework-views.Dockerfile.dockerignore`) to stage local Git `HEAD` revisions, non-`.snk` tracked and untracked files, explicit `-Include` inputs, and optional `-Properties` overrides into an isolated container build and multi-platform `docker buildx build` image,
-- Added automated verification suites (`tests/framework-view/Build-FrameworkViewImage.Tests.ps1` and `tests/framework-view/Test-Layout.cs`) covering consumer image staging, `.snk` and build-output exclusions, property merging, and Playwright for .NET responsive layout assertions at `390`, `768`, and `1280` pixel viewports.
+- Added consumer site image orchestration (`tools/Build-FrameworkViewImage.ps1`) and packaging ignore rules (`framework-views/framework-views.Dockerfile.dockerignore`) to stage local Git `HEAD` revisions, non-`.snk` tracked and untracked files, explicit `-Include` inputs, and optional `-Properties` overrides into an owner-only temporary staging directory (`Directory.CreateTempSubdirectory`) for isolated container builds and multi-platform `docker buildx build` site images,
+- Added automated verification suites (`tests/framework-view/Build-FrameworkViewImage.Tests.ps1`, `tests/framework-view/Test-Layout.cs`, and `tests/framework-view/Test-XunitImage.ps1`) covering consumer image staging, `.snk` and build-output exclusions, unsafe path and Git error rejection, Playwright for .NET responsive layout assertions at `390`, `768`, and `1280` pixel viewports (validating `#framework-view-select` options against `/framework-views.json`), and signed/unsigned xUnit consumer image acceptance testing.
 
 ### Changed
 
+- Updated `Dockerfile` and `.dockerignore` to bundle `tools/Build-FrameworkViewImage.ps1` at `/opt/docfx/tools/Build-FrameworkViewImage.ps1` in the builder image,
 - Updated `framework-views/Build-DocfxFrameworkViews.ps1` to copy `framework-views.Dockerfile` and `framework-views.Dockerfile.dockerignore` into the generated output root and record them in `.docfx-framework-views`,
 - Updated `templates/ms-style` (`templates/ms-style/layout/_master.tmpl`, `templates/ms-style/partials/class.header.tmpl.partial`, and `templates/ms-style/partials/class.memberpage.tmpl.partial`) to add RTL `dir` and `docfx.rtl.min.css` selection, `loc:` meta tags and `{{__global.*}}` localized `aria-label` and title attributes, `dir="auto"` on API headings, and `partials/class.seealso` delegation,
-- Updated verification suites (`tests/Test-DocfxContainer.ps1`, `tests/framework-view/Build-DocfxFrameworkViews.Tests.ps1`, `tests/framework-view/Test-FrameworkView.ps1`, `tests/framework-view/fixture/Runtime/Widget.cs`, and `tests/framework-view/framework-view.spec.js`) to assert packaged `.dockerignore` output, run `Test-Layout.cs` against the built site image, exercise long unbroken code identifiers, and verify RTL stylesheet selection, `span[dir="auto"]`, and localization metadata,
-- Updated documentation (`framework-views/README.md` and `tests/framework-view/README.md`) to cover `Build-FrameworkViewImage.ps1`, responsive layout acceptance testing, and DocFX `2.82.0` references.
+- Updated `tools/Invoke-UnitTests.ps1` to enforce Pester code coverage on `tools/Build-FrameworkViewImage.ps1`, and upgraded `@playwright/test` from `1.65.1` to `1.65.2` in `tests/framework-view/package.json` and `tests/framework-view/package-lock.json`,
+- Updated verification suites (`tests/Test-DocfxContainer.ps1`, `tests/framework-view/Build-DocfxFrameworkViews.Tests.ps1`, `tests/framework-view/Test-FrameworkView.ps1`, `tests/framework-view/fixture/Runtime/Widget.cs`, and `tests/framework-view/framework-view.spec.js`) to assert packaged `.dockerignore` and bundled `Build-FrameworkViewImage.ps1` files, pass both multi-framework and single-framework origins to `Test-Layout.cs`, exercise long unbroken code identifiers, and verify RTL stylesheet selection, RTL heading/navbar navigation, `span[dir="auto"]`, and localization metadata,
+- Updated `README.md`, `framework-views/README.md`, and `tests/framework-view/README.md` to add the Greptile badge, document extracting `Build-FrameworkViewImage.ps1` from the pinned builder image ID with PowerShell 7.3+, and document the `Test-XunitImage.ps1` acceptance runner.
 
 ### Fixed
 
@@ -144,7 +146,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
-[1.2.0]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.2.0
+[1.1.3]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.1.3
 [1.1.2]: https://github.com/codebeltnet/docfx/compare/v1.1.1..v1.1.2
 [1.1.1]: https://github.com/codebeltnet/docfx/compare/v1.1.0..v1.1.1
 [1.1.0]: https://github.com/codebeltnet/docfx/compare/v1.0.1..v1.1.0

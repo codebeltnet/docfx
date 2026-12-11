@@ -61,15 +61,38 @@ Include `templates/ms-style` in the DocFX `build.template` list. The generator u
 
 The shared builder image distributes the same script and packaging assets at `/opt/docfx/framework-views/` and matching templates at `/opt/docfx/templates/`. It includes PowerShell 7, the .NET 10 and .NET 11 SDKs, and DocFX 2.82.0. The consumer's `global.json` can select an installed project SDK independently of the resolver. For other SDK pins, run from the source distribution with the required SDKs on the host or supply them in a derived builder.
 
-Use the approved image index digest from the [CI/CD release and deployment lifecycle](../README.md#cicd-release-and-deployment-lifecycle). See [Docker image versioning](../README.md#docker-image-versioning) for the trade-offs between versioned convenience tags (`codebeltnet/docfx:2`, `:2.81`, `:2.81.0`), engine-qualified tags (`:2-v1.1.0`, `:2.81-v1.1.0`, `:2.81.0-v1.1.0`), and digest-pinned references; `:latest` is not published or supported, while versioned convenience-tag references remain supported. The `1.1.0` example below illustrates the naming contract and is not publicly available until release publication occurs. For branch testing, [build the image locally](../README.md#build-the-builder-image-locally) with `-Tag docfx-local -EngineVersion 1.1.0` and substitute `docfx-local:2.82.0-v1.1.0` (or `docfx-local:2.82.0`) below.
+For reproducible builds, use the approved image index digest from the [release lifecycle](../README.md#cicd-release-and-deployment-lifecycle). For example, `2.82.0-v1.1.2` identifies DocFX 2.82.0 and Codebelt engine 1.1.2. The [convenience tags](../README.md#docker-image-versioning) `:2`, `:2.82` and `:2.82.0` can move. There is no `:latest` tag.
 
 Run the entire generator in the selected image. Mount the consumer checkout writable for restore and build outputs.
 
 ```powershell
-$builder = 'codebeltnet/docfx:2.81.0-v1.1.0@sha256:<published-image-index-digest>'
+$builder = 'codebeltnet/docfx:2.82.0-v1.1.2@sha256:<published-image-index-digest>'
 docker run --rm --mount "type=bind,source=$($PWD.Path),target=/workspace" -w /workspace $builder `
     pwsh -NoProfile -File /opt/docfx/framework-views/Build-DocfxFrameworkViews.ps1
 ```
+
+## Build a local site image
+
+Run [Build-FrameworkViewImage.ps1](../tools/Build-FrameworkViewImage.ps1) from the consumer root with PowerShell 7, Git and Docker Buildx. Use the script from a checkout of this repository and a matching builder that emits packaging files. For this branch, [build the builder locally](../README.md#build-the-builder-image-locally) and pass `-Builder docfx-local:2.82.0`. After promotion, omit `-Builder` to use `codebeltnet/docfx:2`. Add `-Pull` to refresh it.
+
+```powershell
+& ../docfx/tools/Build-FrameworkViewImage.ps1 -Image my-docs:local -Builder docfx-local:2.82.0
+```
+
+The script loads Linux AMD64 and ARM64 images into a multi-platform Docker image store. Use `-Platform linux/amd64` for a single platform. The consumer chooses its image tag and generates any extra inputs. For example, from xUnit:
+
+```powershell
+$version = minver -t v -v w
+if ($LASTEXITCODE) { throw 'MinVer failed.' }
+& ./.docfx/BuildRunActions.ps1
+$inputs = @('.docfx/run-actions')
+$signed = Test-Path -LiteralPath xunit.snk -PathType Leaf
+if ($signed) { $inputs += 'xunit.snk' }
+& ../docfx/tools/Build-FrameworkViewImage.ps1 -Image "xunit-docfx:$version" -Include $inputs `
+    -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(!$signed)" } -Builder docfx-local:2.82.0
+```
+
+Staging retains HEAD, local tags and origin for MinVer and source links. Fetch the required history and tags before running CI. Tracked edits and non-ignored untracked files are included, deleted files stay deleted, and host `bin`, `obj` and output directories are skipped. Supply ignored resources and signing keys explicitly through repository-relative `-Include` paths. Use regular files and directories. The script applies `-Properties` to each staged metadata group, leaves the authored configuration untouched and removes its temporary checkout on exit. The consumer retains ownership of its generated inputs. Use only a trusted builder and checkout with signing keys.
 
 ## Outputs and hosting
 
@@ -79,10 +102,10 @@ docker run --rm --mount "type=bind,source=$($PWD.Path),target=/workspace" -w /wo
 - The `ms-style` client script (`public/framework-view.js`) applies the same destination-aware resolution policy across global navigation, TOCs, breadcrumbs, cross-references, search results, ordinary internal API hyperlinks, and the framework selector. Resolved `href` attributes are written directly to anchors so opening links in new tabs works natively without click interception. Single-framework DocFX builds omit `_frameworkApi` and keep standard native behavior.
 - Per-TFM stage directories and logs are available under the output root for inspection.
 
-Use [framework-views.Dockerfile](framework-views.Dockerfile) with a context containing `site/` and `nginx.conf`. It uses a pinned NGINX base by default, accepts `NGINX_IMAGE` as an explicit build argument, checks for the manifest and runs `nginx -t`. A consumer can provide its own Dockerfile or server configuration and preserve the public path, routing, search worker and cache contract.
+The generator writes [framework-views.Dockerfile](framework-views.Dockerfile) and its matching `.dockerignore` to the output root. BuildKit admits only `site/` and `nginx.conf` as image inputs. The Dockerfile uses a pinned NGINX base by default, accepts `NGINX_IMAGE` as a build argument, checks for the manifest and runs `nginx -t`. Keep custom packaging files outside the generator-owned directory.
 
 ```powershell
-docker build -f /path/to/docfx/framework-views/framework-views.Dockerfile -t my-docs:local .bot/docfx
+docker build -f .bot/docfx/framework-views.Dockerfile -t my-docs:local .bot/docfx
 docker run --rm -p 127.0.0.1:8080:8080 my-docs:local
 ```
 
@@ -98,7 +121,7 @@ The feature applies to errors handled by the documentation site's generated NGIN
 
 ## OCI action integration
 
-Use an updated action and compatible builder image. Pin the action by full release commit SHA. Add these inputs alongside the existing version, revision and output inputs. [DocFX OCI build action](https://github.com/codebeltnet/docfx-oci-build)
+Use the [DocFX OCI build action](https://github.com/codebeltnet/docfx-oci-build) at a compatible major version tag with its matching builder image. Add these inputs alongside the existing version, revision and output inputs.
 
 ```yaml
 with:

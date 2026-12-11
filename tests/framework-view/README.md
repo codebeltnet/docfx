@@ -1,8 +1,8 @@
 # Framework view regression tests
 
-All suites use the [framework views generator in this repository](../../framework-views/README.md). Run the commands from the DocFX repository root or its extracted source archive.
+All suites use the [framework views generator in this repository](../../framework-views/README.md). Run the commands from the DocFX repository root. The staging test uses a local Git clone to check working-tree changes and revision preservation.
 
-Use PowerShell 7 on the host. The native and browser suites also require the .NET 11 SDK and DocFX CLI 2.81.0 on the host PATH. Install .NET 8 side by side for the older SDK test. For HTTP tests, use Docker in Linux-container mode. The browser tests also require Node.js 20 or newer and Chromium.
+Use PowerShell 7 on the host. The native and browser suites also require the .NET 11 SDK and DocFX CLI 2.82.0 on the host PATH. Install .NET 8 side by side for the older SDK test. For HTTP tests, use Docker in Linux-container mode. The browser tests also require Node.js 20 or newer and Chromium.
 
 ## Unit tests and coverage
 
@@ -48,6 +48,19 @@ pwsh -File tests/framework-view/Test-FrameworkView.ps1
 ```
 
 On Linux, install Chromium's system dependencies with `npx playwright install --with-deps chromium` if needed. Use `-SkipImageBuild -BuilderImage <image-reference>` to test an existing builder image. For CI-aligned native builder image validation (including OCI labels, architecture, SDKs, PowerShell 7, complete `/opt/docfx/framework-views` distribution, multi-framework build, and single-framework build), run `pwsh -NoProfile -File tests/Test-DocfxContainer.ps1 -Image <image-reference> -Platform linux/amd64`. Official production publication uses the build-once GitHub Actions release and deployment lifecycle described in [CI/CD release and deployment lifecycle](../../README.md#cicd-release-and-deployment-lifecycle).
+
+## Responsive layout and xUnit acceptance
+
+The browser suite runs [Test-Layout.cs](Test-Layout.cs) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content and action bar after navigation and fonts load. The fixture includes a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
+
+For real-world acceptance, [build the xUnit site image](../../framework-views/README.md#build-a-local-site-image) and serve it locally. Pass its namespace and type pages to the same test. Substitute the actual port. For Cuemon, use `/api/aspnet/Cuemon.AspNetCore.html` and `/api/dotnet/Cuemon.IO.StreamFactory.html` on its test server.
+
+```powershell
+$api = 'http://127.0.0.1:8080/api/Codebelt.Extensions.Xunit.Hosting.AspNetCore'
+dotnet run --file tests/framework-view/Test-Layout.cs -- "$api.html" "$api.WebApplicationTestFactory.html"
+```
+
+Before upgrading DocFX, render the same consumer metadata with both CLI versions and both native modern and the corresponding overlay. Compare breadcrumb text and visibility, computed layout and action bar bounds at all three widths. Review changes in the upstream master, partials, selectors and search worker before updating the compatibility marker.
 
 ## Cuemon.Kernel, Cuemon.IO and Cuemon.AspNetCore
 

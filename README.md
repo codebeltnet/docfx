@@ -144,17 +144,17 @@ Every image built with `Dockerfile` and `BuildAndPushDocfxImage.ps1` records bot
 
 ## Build the builder image locally
 
-From the repository root, use PowerShell 7 and Docker Buildx in Linux-container mode. The authoritative upstream DocFX CLI version is declared once in [`Dockerfile`](Dockerfile) (`ARG DOCFX_VERSION=2.81.0`) and validated against `framework-views/Build-DocfxFrameworkViews.ps1` and `templates/ms-style/framework-views.compat`.
+From the repository root, use PowerShell 7 and Docker Buildx in Linux-container mode. The authoritative upstream DocFX CLI version is declared once in [`Dockerfile`](Dockerfile) (`ARG DOCFX_VERSION=2.82.0`) and validated against `framework-views/Build-DocfxFrameworkViews.ps1` and `templates/ms-style/framework-views.compat`.
 
 ```powershell
 pwsh -NoProfile -File ./BuildAndPushDocfxImage.ps1 -Tag docfx-local
 ```
 
-Without `-EngineVersion`, the default loads one platform into Docker and tags it with the versioned convenience tags (`docfx-local:2.81.0`, `docfx-local:2.81`, and `docfx-local:2`). Pass `-EngineVersion` to also generate the engine-qualified tags and set `org.opencontainers.image.version` locally:
+Without `-EngineVersion`, the default loads one platform into Docker and tags it with the versioned convenience tags (`docfx-local:2.82.0`, `docfx-local:2.82`, and `docfx-local:2`). Pass `-EngineVersion` to also generate the engine-qualified tags and set `org.opencontainers.image.version` locally:
 
 ```powershell
 pwsh -NoProfile -File ./BuildAndPushDocfxImage.ps1 -Tag docfx-local -EngineVersion 1.1.0
-docker inspect --format '{{json .Config.Labels}}' docfx-local:2.81.0-v1.1.0
+docker inspect --format '{{json .Config.Labels}}' docfx-local:2.82.0-v1.1.0
 ```
 
 To plan tags and OCI metadata offline without invoking Docker or Git:
@@ -173,7 +173,7 @@ pwsh -NoProfile -File ./BuildAndPushDocfxImage.ps1 -BuildOnly -EngineVersion 1.1
 
 Supply `-Platform linux/amd64` or `-Platform linux/arm64` to select a platform explicitly. AMD64 uses Alpine and ARM64 uses Ubuntu 26.04, whose .NET 11 SDK includes PowerShell 7 on ARM64. Use the corresponding package manager when extending either image.
 
-The script accepts `-DocfxVersion` (defaulting to `ARG DOCFX_VERSION` in `Dockerfile`), `-EngineVersion` for the Codebelt engine Semantic Version (without a leading `v` or `+` build metadata), and `-DotnetVersion` for the SDK and runtime used by DocFX. The defaults package DocFX `2.81.0` and the .NET 10 and .NET 11 SDKs. Use `-FrameworkSdkImage` or `-FrameworkSdkArm64Image` to override the final SDK base on the corresponding platform. Keep the base's C library compatible with that platform's SDK stage and ensure the base supplies PowerShell 7. The [framework views compatibility contract](framework-views/README.md#template-compatibility) applies when changing the CLI or template.
+The script accepts `-DocfxVersion` (defaulting to `ARG DOCFX_VERSION` in `Dockerfile`), `-EngineVersion` for the Codebelt engine Semantic Version (without a leading `v` or `+` build metadata), and `-DotnetVersion` for the SDK and runtime used by DocFX. The defaults package DocFX `2.82.0` and the .NET 10 and .NET 11 SDKs. Use `-FrameworkSdkImage` or `-FrameworkSdkArm64Image` to override the final SDK base on the corresponding platform. Keep the base's C library compatible with that platform's SDK stage and ensure the base supplies PowerShell 7. The [framework views compatibility contract](framework-views/README.md#template-compatibility) applies when changing the CLI or template.
 
 To run all PowerShell unit test suites with 100% enforced coverage (covering `framework-views/*.ps1`, `BuildAndPushDocfxImage.ps1`, `tools/DocfxImage.psm1`, and `tools/Invoke-DocfxRelease.ps1`) plus the `.NET 10` OCI artifact test suite (`tests/OciArtifact.Tests.ps1`):
 

@@ -73,24 +73,35 @@ docker run --rm --mount "type=bind,source=$($PWD.Path),target=/workspace" -w /wo
 
 ## Build a local site image
 
-Run [Build-FrameworkViewImage.ps1](../tools/Build-FrameworkViewImage.ps1) from the consumer root with PowerShell 7, Git and Docker Buildx. Use the script from a checkout of this repository and a matching builder that emits packaging files. For this branch, [build the builder locally](../README.md#build-the-builder-image-locally) and pass `-Builder docfx-local:2.82.0`. After promotion, omit `-Builder` to use `codebeltnet/docfx:2`. Add `-Pull` to refresh it.
+Run from the consumer root with PowerShell 7.3 or later (.NET 7 temporary directory APIs), Git and Docker Buildx. After promotion, use `codebeltnet/docfx:2` or an engine-qualified tag containing the host script. Before promotion, use a local candidate and skip the pull. Extract and run the same image ID so a floating tag refresh cannot change the builder mid-build.
+
+For xUnit, generate the resources and choose the site tag in the consumer:
 
 ```powershell
-& ../docfx/tools/Build-FrameworkViewImage.ps1 -Image my-docs:local -Builder docfx-local:2.82.0
-```
-
-The script loads Linux AMD64 and ARM64 images into a multi-platform Docker image store. Use `-Platform linux/amd64` for a single platform. The consumer chooses its image tag and generates any extra inputs. For example, from xUnit:
-
-```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 $version = minver -t v -v w
-if ($LASTEXITCODE) { throw 'MinVer failed.' }
 & ./.docfx/BuildRunActions.ps1
 $inputs = @('.docfx/run-actions')
 $signed = Test-Path -LiteralPath xunit.snk -PathType Leaf
 if ($signed) { $inputs += 'xunit.snk' }
-& ../docfx/tools/Build-FrameworkViewImage.ps1 -Image "xunit-docfx:$version" -Include $inputs `
-    -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(!$signed)" } -Builder docfx-local:2.82.0
+
+$builder = 'codebeltnet/docfx:2'
+docker pull --quiet $builder
+$id = docker image inspect --format '{{.Id}}' $builder
+$tools = [IO.Directory]::CreateTempSubdirectory().FullName
+try {
+    $container = docker create $id
+    try { docker cp "${container}:/opt/docfx" $tools }
+    finally { docker rm $container | Out-Null }
+    & "$tools/docfx/tools/Build-FrameworkViewImage.ps1" -Builder $id -Image "xunit-docfx:$version" `
+        -Include $inputs -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(!$signed)" }
+} finally {
+    Remove-Item -LiteralPath $tools -Recurse -Force
+}
 ```
+
+The default loads Linux AMD64 and ARM64 images into a multi-platform image store. Use `-Platform linux/amd64` for one platform. Unix staging directories are created owner-only (0700). On Windows use a private user temp directory.
 
 Staging retains HEAD, local tags and origin for MinVer and source links. Fetch the required history and tags before running CI. Tracked edits and non-ignored untracked files are included, deleted files stay deleted, and host `bin`, `obj` and output directories are skipped. Supply ignored resources and signing keys explicitly through repository-relative `-Include` paths. Use regular files and directories. The script applies `-Properties` to each staged metadata group, leaves the authored configuration untouched and removes its temporary checkout on exit. The consumer retains ownership of its generated inputs. Use only a trusted builder and checkout with signing keys.
 

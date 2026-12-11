@@ -53,7 +53,9 @@ On Linux, install Chromium's system dependencies with `npx playwright install --
 
 The browser suite runs [Test-Layout.cs](Test-Layout.cs) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content and action bar after navigation and fonts load. The fixture includes a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
 
-For real-world acceptance, [build the xUnit site image](../../framework-views/README.md#build-a-local-site-image) and serve it locally. Pass its namespace and type pages to the same test. Substitute the actual port. For Cuemon, use `/api/aspnet/Cuemon.AspNetCore.html` and `/api/dotnet/Cuemon.IO.StreamFactory.html` on its test server.
+Run `./tests/framework-view/Test-XunitImage.ps1 -Builder docfx-local:2.82.0 -XunitRoot ../xunit` with PowerShell 7.3+, MinVer CLI, .NET 10+, Chromium and a full xUnit checkout with tags. It clones the checkout, uses the builder’s bundled script and removes the disposable key, checkout and local site image on exit.
+
+For manual acceptance, [build the xUnit site image](../../framework-views/README.md#build-a-local-site-image) and serve it locally. Pass its namespace and type pages to the same test. Substitute the actual port. For Cuemon, use `/api/aspnet/Cuemon.AspNetCore.html` and `/api/dotnet/Cuemon.IO.StreamFactory.html` on its test server.
 
 ```powershell
 $api = 'http://127.0.0.1:8080/api/Codebelt.Extensions.Xunit.Hosting.AspNetCore'

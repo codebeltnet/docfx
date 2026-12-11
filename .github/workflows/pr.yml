@@ -198,7 +198,7 @@ jobs:
           & dotnet tool install --global docfx --version $docfxVersion
           if ($LASTEXITCODE -ne 0) { throw "Failed to install DocFX CLI $docfxVersion." }
 
-      - name: Run pinned Cuemon.Kernel and Cuemon.IO acceptance tests
+      - name: Run Cuemon.Kernel and Cuemon.IO acceptance tests
         shell: pwsh
         run: |
           Set-StrictMode -Version Latest
@@ -206,10 +206,8 @@ jobs:
           $scratch = Join-Path $env:RUNNER_TEMP 'docfx-cuemon-acceptance'
           $consumer = Join-Path $scratch 'consumer'
           $output = Join-Path $scratch 'output'
-          & git clone --single-branch --branch v11.0.0/docfx https://github.com/codebeltnet/cuemon.git $consumer
-          if ($LASTEXITCODE -ne 0) { throw 'Unable to clone Cuemon acceptance fixture.' }
-          & git -C $consumer checkout --detach 53875b1bbb778067a0a029b87861efdb0b78a8b5
-          if ($LASTEXITCODE -ne 0) { throw 'Unable to checkout pinned Cuemon fixture revision.' }
+          & git clone --depth 1 --branch v11.0.1 https://github.com/codebeltnet/cuemon.git $consumer
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to clone Cuemon v11.0.1 acceptance fixture.' }
           ./tests/framework-view/cuemon/Build-CuemonFixture.ps1 -ConsumerRoot $consumer -OutputRoot $output
           ./tests/framework-view/cuemon/Test-CuemonFrameworkViews.ps1 -Workspace $output -NginxImage $env:TEST_NGINX_IMAGE
 

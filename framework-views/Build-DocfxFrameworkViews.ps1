@@ -49,7 +49,7 @@ $buildDestination = if ($buildSettings['dest']) { $buildSettings['dest'] } elsei
 if ($buildDestination -cnotmatch '^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$' -or $buildDestination -match '(^|/)\.{1,2}(/|$)') {
     throw 'Framework views require a relative DocFX site destination.'
 }
-$supportedDocfx = '2.81.0'
+$supportedDocfx = '2.82.0'
 $docfx = Get-Command docfx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
 if (!$docfx) { throw "Install DocFX $supportedDocfx as a .NET tool and add its executable to PATH." }
 $version = & $docfx --version

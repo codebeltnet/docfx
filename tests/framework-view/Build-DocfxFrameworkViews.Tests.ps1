@@ -1,5 +1,7 @@
 BeforeAll {
     $build = "$PSScriptRoot/../../framework-views/Build-DocfxFrameworkViews.ps1"
+    Import-Module "$PSScriptRoot/../../tools/DocfxImage.psm1" -Force
+    $script:DocfxFull = Get-DocfxDefaultVersion -RootPath (Resolve-Path -LiteralPath "$PSScriptRoot/../..").Path
 }
 
 Describe 'Framework view build preflight' {
@@ -92,11 +94,11 @@ Describe 'Framework view build with stubbed tools' {
         $output = "$fixture/output"
         $cache = "$fixture/cache"
         $cli = "$fixture/docfx.ps1"
-        $store = (New-Item -ItemType Directory -Path "$fixture/.store/docfx/2.81.0/docfx/2.81.0/tools/net10.0/any").FullName
+        $store = (New-Item -ItemType Directory -Path "$fixture/.store/docfx/$($script:DocfxFull)/docfx/$($script:DocfxFull)/tools/net10.0/any").FullName
         New-Item -ItemType File -Path "$store/Docfx.Glob.dll", "$fixture/Library.csproj" | Out-Null
         $settings = @{ metadata = @(@{ dest = 'api' }); build = @{ template = @('default', 'modern', 'templates/ms-style') } }
         ConvertTo-Json $settings -Depth 5 | Set-Content -LiteralPath $config
-        @'
+        $stub = @'
 $global:LASTEXITCODE = 0
 Add-Content -LiteralPath "$PSScriptRoot/docfx.log" -Value ($args -join ' ')
 switch ($args[0]) {
@@ -104,7 +106,7 @@ switch ($args[0]) {
         switch ($scenario) {
             'CLI version failure' { $global:LASTEXITCODE = 1 }
             'wrong CLI version' { '2.80.0' }
-            default { '2.81.0' }
+            default { '__DOCFX_VERSION__' }
         }
     }
     'metadata' {
@@ -141,7 +143,8 @@ switch ($args[0]) {
         $asset | Set-Content -LiteralPath "$site/public/shared.js"
     }
 }
-'@ | Set-Content -LiteralPath $cli
+'@
+        $stub.Replace('__DOCFX_VERSION__', $script:DocfxFull) | Set-Content -LiteralPath $cli
         Mock Get-Command {
             if ($scenario -ne 'missing CLI') { [pscustomobject]@{ Source = $cli } }
         } -ParameterFilter { $Name -eq 'docfx' }
@@ -253,7 +256,7 @@ switch ($args[0]) {
                 $settings.build.template = @($template)
                 if ($scenario -eq 'stale template contract') { Set-Content -LiteralPath "$template/framework-views.compat" 'stale' }
                 if ($scenario -eq 'missing selector script') {
-                    Set-Content -LiteralPath "$template/framework-views.compat" 'framework-views-v1/docfx-2.81.0'
+                    Set-Content -LiteralPath "$template/framework-views.compat" "framework-views-v1/docfx-$($script:DocfxFull)"
                 }
             }
             'invalid output lock' { New-Item -ItemType Directory -Path "$output/.docfx-framework-views.lock" | Out-Null }

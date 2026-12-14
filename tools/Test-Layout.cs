@@ -2,7 +2,7 @@
 #:package Microsoft.Playwright@1.65.2
 using Microsoft.Playwright;
 
-if (args.Length == 0) throw new ArgumentException("Supply at least one framework API page URL.");
+if (args.Length == 0) throw new ArgumentException("Supply at least one served documentation page URL.");
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync();
 foreach (var url in args)
@@ -18,9 +18,10 @@ foreach (var url in args)
                 const response = await fetch('/framework-views.json');
                 if (response.status === 404) return [];
                 if (!response.ok) throw Error('Manifest HTTP ' + response.status);
-                const views = Object.keys((await response.json()).views);
+                const manifest = await response.json();
+                const views = Object.keys(manifest.views);
                 if (!views.length) throw Error('Empty framework manifest');
-                return views;
+                return location.pathname.startsWith(manifest.apiPath) ? views : [];
             }
             """);
         if (views.Length > 1)
@@ -37,8 +38,9 @@ foreach (var url in args)
                 const content = document.querySelector('main > .content');
                 const bar = content.querySelector('.actionbar');
                 const rect = bar.getBoundingClientRect();
-                const size = [root.scrollWidth, content.clientWidth, rect.width, rect.height].join('/');
-                if (root.scrollWidth > root.clientWidth || rect.left < 0 || rect.right > root.clientWidth + 0.5 ||
+                const size = [root.scrollWidth, root.clientWidth, content.scrollWidth, content.clientWidth, rect.width, rect.height].join('/');
+                if (root.scrollWidth > root.clientWidth || content.scrollWidth > content.clientWidth + 1 ||
+                    rect.left < 0 || rect.right > root.clientWidth + 0.5 ||
                     !rect.height || rect.width < content.clientWidth - 1 ||
                     !document.querySelector('#breadcrumb').innerText.trim() ||
                     !bar.querySelector('button[aria-label]').ariaLabel ||

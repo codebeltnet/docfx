@@ -10,3 +10,5 @@ resolved/
 *.oci.part*
 *.published.json
 coverage*.xml
+[Bb]in/
+[Oo]bj/

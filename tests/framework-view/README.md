@@ -51,15 +51,15 @@ On Linux, install Chromium's system dependencies with `npx playwright install --
 
 ## Responsive layout and xUnit acceptance
 
-The browser suite runs [Test-Layout.cs](Test-Layout.cs) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content and action bar after navigation and fonts load. The fixture includes a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
+The browser suite runs [Test-Layout.cs](../../tools/Test-Layout.cs) (also bundled in the builder image at `/opt/docfx/tools/Test-Layout.cs`) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content column and action bar after navigation and fonts load. The fixture includes inherited generic members, a long external URL and a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
 
-Run `./tests/framework-view/Test-XunitImage.ps1 -Builder docfx-local:2.82.0 -XunitRoot ../xunit` with PowerShell 7.3+, MinVer CLI, .NET 10+, Chromium and a full xUnit checkout with tags. It clones the checkout, uses the builder’s bundled script and removes the disposable key, checkout and local site image on exit.
+Run `./tests/framework-view/Test-XunitImage.ps1 -Builder docfx-local:2.82.0 -XunitRoot ../xunit` with PowerShell 7.3+, MinVer CLI, .NET 10+, Chromium and a full xUnit checkout with tags. It clones the checkout, uses the builder’s bundled orchestration and layout-validation scripts and removes the disposable key, checkout and local site image on exit.
 
-For manual acceptance, [build the xUnit site image](../../framework-views/README.md#build-a-local-site-image) and serve it locally. Pass its namespace and type pages to the same test. Substitute the actual port. For Cuemon, use `/api/aspnet/Cuemon.AspNetCore.html` and `/api/dotnet/Cuemon.IO.StreamFactory.html` on its test server.
+For manual acceptance, [build the xUnit site image](../../framework-views/README.md#build-a-local-site-image) and serve it locally. Pass its namespace and type pages to the same test. Substitute the actual port. For Cuemon, use `/api/aspnet/Cuemon.AspNetCore.html`, `/api/aspnet/Cuemon.AspNetCore.Authentication.Digest.DigestAuthenticationHandler.html` and `/api/dotnet/Cuemon.IO.StreamFactory.html` on its test server.
 
 ```powershell
 $api = 'http://127.0.0.1:8080/api/Codebelt.Extensions.Xunit.Hosting.AspNetCore'
-dotnet run --file tests/framework-view/Test-Layout.cs -- "$api.html" "$api.WebApplicationTestFactory.html"
+dotnet run --file tools/Test-Layout.cs -- "$api.html" "$api.WebApplicationTestFactory.html"
 ```
 
 Before upgrading DocFX, render the same consumer metadata with both CLI versions and both native modern and the corresponding overlay. Compare breadcrumb text and visibility, computed layout and action bar bounds at all three widths. Review changes in the upstream master, partials, selectors and search worker before updating the compatibility marker.

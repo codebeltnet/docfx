@@ -5,6 +5,8 @@ namespace FrameworkFixture.Runtime;
 /// </summary>
 /// <remarks>
 /// <code>FrameworkFixture.Runtime.AVeryLongUnbrokenIdentifierThatMustNotDetermineTheWidthOfTheMobileActionBar</code>
+/// External reference:
+/// <a href="https://example.invalid/documentation/reference/very-long-external-url-segment-that-must-wrap-cleanly-across-mobile-viewports/index.html">https://example.invalid/documentation/reference/very-long-external-url-segment-that-must-wrap-cleanly-across-mobile-viewports/index.html</a>.
 /// Related APIs:
 /// <a href="FrameworkFixture.Runtime.ModernFeature.html">modern feature link</a>,
 /// <a href="FrameworkFixture.Runtime.StandardFeature.html">standard feature link</a>,
@@ -13,7 +15,7 @@ namespace FrameworkFixture.Runtime;
 /// <a href="../standard/FrameworkFixture.StandardApi.Adapter.html?source=remarks#details">Standard Adapter link</a>,
 /// <a href="FrameworkFixture.Runtime.MissingPage.html">missing page link</a>.
 /// </remarks>
-public class Widget
+public class Widget : System.Collections.Generic.SortedDictionary<string, Companion>
 {
     /// <summary>Resets the widget.</summary>
     public void Reset() { }

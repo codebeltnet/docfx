@@ -103,6 +103,21 @@ try {
 
 The default loads Linux AMD64 and ARM64 images into a multi-platform image store. Use `-Platform linux/amd64` for one platform. Unix staging directories are created owner-only (0700). On Windows use a private user temp directory.
 
+The builder image also bundles the Playwright for .NET responsive layout check at `/opt/docfx/tools/Test-Layout.cs` alongside `Build-FrameworkViewImage.ps1`. Consumers can run it from the extracted `$tools` directory before cleanup, or extract `/opt/docfx/tools/Test-Layout.cs` from the same pinned builder image ID in a separate verification script to validate served API pages at `390`, `768`, and `1280` pixels without downloading scripts from GitHub:
+
+```powershell
+$id = docker image inspect --format '{{.Id}}' 'codebeltnet/docfx:2'
+$layoutDir = [IO.Directory]::CreateTempSubdirectory().FullName
+try {
+    $container = docker create $id
+    try { docker cp "${container}:/opt/docfx/tools/Test-Layout.cs" "$layoutDir/Test-Layout.cs" }
+    finally { docker rm $container | Out-Null }
+    dotnet run --file "$layoutDir/Test-Layout.cs" -- "http://127.0.0.1:8080/api/MyNamespace.html"
+} finally {
+    Remove-Item -LiteralPath $layoutDir -Recurse -Force
+}
+```
+
 Staging retains HEAD, local tags and origin for MinVer and source links. Fetch the required history and tags before running CI. Tracked edits and non-ignored untracked files are included, deleted files stay deleted, and host `bin`, `obj` and output directories are skipped. Supply ignored resources and signing keys explicitly through repository-relative `-Include` paths. Use regular files and directories. The script applies `-Properties` to each staged metadata group, leaves the authored configuration untouched and removes its temporary checkout on exit. The consumer retains ownership of its generated inputs. Use only a trusted builder and checkout with signing keys.
 
 ## Outputs and hosting

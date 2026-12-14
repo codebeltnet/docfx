@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 [CmdletBinding()]
 param(
     [string] $BuilderImage = 'docfx-framework-view:test',
@@ -192,7 +192,7 @@ map $status $test_retry_after { default ""; 429 30; 503 60; }
     Push-Location $PSScriptRoot
     try {
         $widget = 'api/runtime/FrameworkFixture.Runtime.Widget.html'
-        dotnet run --file Test-Layout.cs -- "$env:DOCFX_TEST_ORIGIN/$widget" "$env:DOCFX_TEST_SINGLE_ORIGIN/$widget"
+        dotnet run --file "$repo/tools/Test-Layout.cs" -- "$env:DOCFX_TEST_ORIGIN/$widget" "$env:DOCFX_TEST_SINGLE_ORIGIN/$widget"
         npm test
     } finally {
         Pop-Location

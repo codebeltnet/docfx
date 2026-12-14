@@ -489,6 +489,12 @@ test('modern direction, localized anchors and API titles survive the template ov
     for (const key of ['pagePrev', 'pageNext']) {
         await expect(page.locator(`meta[name="loc:${key}"]`)).toHaveAttribute('content', /\S/);
     }
+    await expect(page.locator('article dl.typelist.inheritedMembers > dd > div').first()).toHaveCSS('display', 'inline');
+    await expect(page.locator('article .codewrapper pre code').first()).toHaveCSS('white-space', 'pre');
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect(page.locator('article dl.typelist.inheritedMembers')).toHaveCSS('display', 'grid');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('article dl.typelist.inheritedMembers')).toHaveCSS('display', 'block');
 });
 
 test('a normal single-framework site uses native navigation and search', async ({ page }) => {

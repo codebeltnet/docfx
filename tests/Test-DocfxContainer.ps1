@@ -99,6 +99,7 @@ $requiredFiles = @(
     '/opt/docfx/templates/ms-style/public/framework-view.js',
     '/build/docfx/templates/ms-style/framework-views.compat',
     '/opt/docfx/tools/Build-FrameworkViewImage.ps1',
+    '/opt/docfx/tools/Test-Layout.cs',
     '/opt/docfx/framework-views/Build-DocfxFrameworkViews.ps1',
     '/opt/docfx/framework-views/FrameworkViewConventions.ps1',
     '/opt/docfx/framework-views/DocfxMetadata.ps1',

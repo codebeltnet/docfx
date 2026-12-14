@@ -183,6 +183,11 @@ body.ms-style .actionbar button {
   color: var(--ms-text);
 }
 
+body.ms-style #breadcrumb {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 body.ms-style > main.ms-has-toc > .affix {
   grid-column: 3;
 }
@@ -207,6 +212,7 @@ body.ms-style > main > .affix {
 body.ms-style article {
   min-width: 0;
   color: var(--ms-text);
+  overflow-wrap: anywhere;
 }
 
 body.ms-style article h1 {
@@ -380,47 +386,52 @@ body.ms-style article :not(pre) > code {
   font-size: 0.9em;
 }
 
-body.ms-style dl.typelist {
+body.ms-style article dl.typelist {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 0.75rem;
   align-items: start;
 }
 
-body.ms-style dl.typelist > dt {
+body.ms-style article dl.typelist > dt {
   grid-column: 1;
 }
 
-body.ms-style dl.typelist > dd {
+body.ms-style article dl.typelist > dd {
   grid-column: 2;
   min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
-body.ms-style dl.typelist > dd > div {
+body.ms-style article dl.typelist > dd > div {
   display: inline;
+  overflow-wrap: anywhere;
 }
 
-body.ms-style dl.typelist > dd > div:not(:last-child)::after {
+body.ms-style article dl.typelist > dd > div:not(:last-child)::after {
   content: ", ";
 }
 
-body.ms-style dl.inheritance > dd > div:not(:last-child)::after {
+body.ms-style article dl.typelist.inheritance > dd > div:not(:last-child)::after {
   content: " → ";
+  font-family: inherit;
+  position: static;
+  top: auto;
+  opacity: 1;
 }
 
-body.ms-style dl.typelist,
-body.ms-style dl.parameters {
+body.ms-style article dl.typelist,
+body.ms-style article dl.parameters {
   margin: 1rem 0 1.5rem;
 }
 
-body.ms-style dl.typelist > dt,
-body.ms-style dl.parameters > dt {
+body.ms-style article dl.typelist > dt,
+body.ms-style article dl.parameters > dt {
   font-weight: 600;
 }
 
-body.ms-style dl.typelist > dd,
-body.ms-style dl.parameters > dd {
+body.ms-style article dl.parameters > dd {
   margin-left: 1.25rem;
 }
 
@@ -848,6 +859,10 @@ body.ms-style footer .container-xxl {
 
   body.ms-style .facts dt {
     flex-basis: 4.5rem;
+  }
+
+  body.ms-style article dl.typelist {
+    display: block;
   }
 }
 

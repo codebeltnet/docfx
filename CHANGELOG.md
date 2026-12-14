@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-14
+
+This is a minor release with no breaking changes that bundles the reusable Playwright for .NET responsive layout validator alongside `Build-FrameworkViewImage.ps1` in the builder image and resolves shared `ms-style` horizontal overflow defects across inherited generic signatures, bare external URLs, mobile type lists, and desktop content columns.
+
+### Added
+
+- Bundled the shared Playwright for .NET responsive layout verification entry point (`tools/Test-Layout.cs`) at `/opt/docfx/tools/Test-Layout.cs` in the builder image (`Dockerfile` and `.dockerignore`) alongside `Build-FrameworkViewImage.ps1`, eliminating the need for consumers to download layout validation scripts from raw GitHub URLs.
+
+### Changed
+
+- Moved `tests/framework-view/Test-Layout.cs` to `tools/Test-Layout.cs`, extended it to assert content-column containment (`content.scrollWidth <= content.clientWidth + 1`, catching desktop overflow into `.affix`) and API-path-scoped framework selector checks, and updated `tests/Test-DocfxContainer.ps1`, `tests/framework-view/Test-FrameworkView.ps1`, `tests/framework-view/Test-XunitImage.ps1`, `framework-views/README.md`, and `tests/framework-view/README.md` to package, verify, and document `/opt/docfx/tools/Test-Layout.cs`,
+- Updated the regression fixture (`tests/framework-view/fixture/Runtime/Widget.cs`) and browser suite (`tests/framework-view/framework-view.spec.js`) to exercise inherited generic member signatures (`SortedDictionary<string, Companion>`), bare external URLs, inline `dl.typelist` item layout, responsive mobile stacking, and unwrapped `<pre><code>` blocks.
+
+### Fixed
+
+- Fixed `templates/ms-style/public/ms-style.css` selector specificity on `body.ms-style article dl.typelist > dd > div` (`(0,2,5)` matching `docfx.min.css`) so `display: inline` and `overflow-wrap: anywhere` override DocFX's `display: inline-block` across Inheritance, Implements, Derived, Inherited Members, and Extension Methods lists, eliminating horizontal overflow on mobile (`390px`), tablet (`768px`), and desktop (`1280px`) viewports,
+- Fixed horizontal overflow of bare external URLs and long unbroken tokens in API articles and breadcrumbs by enabling `overflow-wrap: anywhere` on `body.ms-style article` and `min-width: 0; overflow-wrap: anywhere` on `body.ms-style #breadcrumb` while preserving horizontal scrolling on `<pre>` code blocks,
+- Fixed mobile type-list readability and removed redundant `margin-left: 1.25rem` on `dl.typelist > dd` by stacking `body.ms-style article dl.typelist` (`display: block`) below `768px` and resetting `dl.typelist.inheritance` separator typography.
+
 ## [1.2.0] - 2026-12-12
 
 This is a minor release with no breaking changes that adds consumer site image orchestration and packaging, adds RTL and localization support to the ms-style template, fixes mobile content stretch alignment, and expands layout, unit, and xUnit acceptance verification.
@@ -146,6 +165,8 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.0]: https://github.com/codebeltnet/docfx/compare/v1.2.0..v1.3.0
+[1.2.0]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.2.0
 [1.1.3]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.1.3
 [1.1.2]: https://github.com/codebeltnet/docfx/compare/v1.1.1..v1.1.2
 [1.1.1]: https://github.com/codebeltnet/docfx/compare/v1.1.0..v1.1.1

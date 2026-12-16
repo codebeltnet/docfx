@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-17
+
+This is a patch release that fixes mid-word wrapping of `ms-style` API definition labels (`Namespace:`, `Assemblies:`, `Source:`) introduced in `v1.3.0` and adds Playwright regression coverage across desktop and mobile viewports.
+
+### Changed
+
+- Updated the Playwright regression suite (`tests/framework-view/framework-view.spec.js`) to assert `overflow-wrap: normal` and single-line rendering for `article .facts dt` labels at `1280px` and `390px` viewports.
+
+### Fixed
+
+- Fixed mid-word wrapping of `ms-style` API definition labels in `templates/ms-style/public/ms-style.css` by setting `flex: 0 0 auto; min-width: 5.5rem; overflow-wrap: normal` on `body.ms-style .facts dt` and removing the mobile `flex-basis: 4.5rem` override so labels no longer break mid-word under inherited `overflow-wrap: anywhere` from `body.ms-style article`.
+
 ## [1.3.0] - 2026-12-14
 
 This is a minor release with no breaking changes that relocates, extends, and bundles the shared Playwright for .NET responsive layout validator (`tools/Test-Layout.cs`) at `/opt/docfx/tools/Test-Layout.cs` in the builder image, updates container, acceptance, and documentation references, and fixes shared `ms-style` horizontal overflow defects across type lists, bare external URLs, breadcrumbs, and mobile viewports.
@@ -165,6 +177,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.1]: https://github.com/codebeltnet/docfx/compare/v1.3.0..v1.3.1
 [1.3.0]: https://github.com/codebeltnet/docfx/compare/v1.2.0..v1.3.0
 [1.2.0]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.2.0
 [1.1.3]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.1.3

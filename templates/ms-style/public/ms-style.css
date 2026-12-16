@@ -293,8 +293,10 @@ body.ms-style .facts dl + dl {
 }
 
 body.ms-style .facts dt {
-  flex: 0 0 4.5rem;
+  flex: 0 0 auto;
+  min-width: 5.5rem;
   font-weight: 600;
+  overflow-wrap: normal;
 }
 
 body.ms-style .facts dd {
@@ -855,10 +857,6 @@ body.ms-style footer .container-xxl {
   body.ms-style article.ms-namespace-page > h3,
   body.ms-style article.ms-namespace-page > .summary > h3 {
     font-size: 1.25rem;
-  }
-
-  body.ms-style .facts dt {
-    flex-basis: 4.5rem;
   }
 
   body.ms-style article dl.typelist {

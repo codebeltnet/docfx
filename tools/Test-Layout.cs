@@ -49,14 +49,19 @@ foreach (var url in args)
                 for (const el of document.querySelectorAll('article .facts dt, article table th, article table td')) {
                     const text = el.textContent.trim();
                     if (!text || /\s/.test(text) || text.length > 20) continue;
-                    const range = document.createRange();
-                    range.selectNodeContents(el);
-                    const box = range.getBoundingClientRect();
-                    if (!box.height) continue;
-                    const style = getComputedStyle(el);
-                    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
-                    if (box.height > lineHeight * 1.25)
-                        throw Error(`Single word wrapped across lines (${text}): ${box.height}px > ${lineHeight}px`);
+                    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    const lines = [];
+                    for (let node; (node = walker.nextNode()); ) {
+                        if (!node.nodeValue.trim()) continue;
+                        const range = document.createRange();
+                        range.selectNodeContents(node);
+                        for (const r of range.getClientRects()) {
+                            if (r.width > 0 && r.height > 0 && !lines.some(y => Math.abs(y - r.top) < 2))
+                                lines.push(r.top);
+                        }
+                    }
+                    if (lines.length > 1)
+                        throw Error(`Single word wrapped across ${lines.length} lines (${text})`);
                 }
                 return size;
             }

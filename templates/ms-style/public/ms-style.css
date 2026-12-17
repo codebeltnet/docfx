@@ -185,7 +185,7 @@ body.ms-style .actionbar button {
 
 body.ms-style #breadcrumb {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 body.ms-style > main.ms-has-toc > .affix {
@@ -212,7 +212,7 @@ body.ms-style > main > .affix {
 body.ms-style article {
   min-width: 0;
   color: var(--ms-text);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 body.ms-style article h1 {

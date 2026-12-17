@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-17
+
+This is a patch release that replaces `overflow-wrap: anywhere` with `overflow-wrap: break-word` on `ms-style` articles and breadcrumbs so table columns and flex items never split single words, and hardens the bundled layout validator and Playwright suite to fail on mid-word label or table-cell wrapping.
+
+### Changed
+
+- Updated `tools/Test-Layout.cs` to fail validation whenever any single short word (`<= 20` characters, no whitespace) inside `article .facts dt`, `article table th`, or `article table td` wraps across multiple lines at `390px`, `768px`, or `1280px` viewports,
+- Updated the regression fixture (`tests/framework-view/fixture/index.md`), browser harness (`tests/framework-view/Test-FrameworkView.ps1`), and Playwright suite (`tests/framework-view/framework-view.spec.js`) to include an `Extension Members` table, pass `index.html` through `tools/Test-Layout.cs`, and assert `overflow-wrap: break-word` on `article` plus single-line rendering for single-word table cells at `1280px` and `390px`.
+
+### Fixed
+
+- Fixed mid-word splitting of table columns and flex items inside `ms-style` articles and breadcrumbs (`templates/ms-style/public/ms-style.css`) by changing `overflow-wrap: anywhere` to `overflow-wrap: break-word` on `body.ms-style article` and `body.ms-style #breadcrumb`, preserving natural `min-content` word widths while still wrapping overflowing unbroken URLs and identifiers.
+
 ## [1.3.1] - 2026-12-17
 
 This is a patch release that fixes mid-word wrapping of `ms-style` API definition labels (`Namespace:`, `Assemblies:`, `Source:`) introduced in `v1.3.0` and adds Playwright regression coverage across desktop and mobile viewports.
@@ -177,6 +190,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.2]: https://github.com/codebeltnet/docfx/compare/v1.3.1..v1.3.2
 [1.3.1]: https://github.com/codebeltnet/docfx/compare/v1.3.0..v1.3.1
 [1.3.0]: https://github.com/codebeltnet/docfx/compare/v1.2.0..v1.3.0
 [1.2.0]: https://github.com/codebeltnet/docfx/compare/v1.1.2..v1.2.0

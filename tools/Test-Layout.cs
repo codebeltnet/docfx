@@ -46,6 +46,18 @@ foreach (var url in args)
                     !bar.querySelector('button[aria-label]').ariaLabel ||
                     (innerWidth < 768 && content.clientWidth < root.clientWidth - 40))
                     throw Error('Invalid document/content/actionbar width/height: ' + size);
+                for (const el of document.querySelectorAll('article .facts dt, article table th, article table td')) {
+                    const text = el.textContent.trim();
+                    if (!text || /\s/.test(text) || text.length > 20) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const box = range.getBoundingClientRect();
+                    if (!box.height) continue;
+                    const style = getComputedStyle(el);
+                    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+                    if (box.height > lineHeight * 1.25)
+                        throw Error(`Single word wrapped across lines (${text}): ${box.height}px > ${lineHeight}px`);
+                }
                 return size;
             }
             """);

@@ -495,11 +495,15 @@ test('modern direction, localized anchors and API titles survive the template ov
     for (const width of [1280, 390]) {
         await page.setViewportSize({ width, height: 844 });
         await expect(page.locator('article dl.typelist.inheritedMembers')).toHaveCSS('display', width >= 768 ? 'grid' : 'block');
-        const factLabels = await page.locator('article .facts dt').evaluateAll(dts => dts.map(dt => ({
-            text: dt.textContent.trim(),
-            height: dt.getBoundingClientRect().height,
-            lineHeight: parseFloat(getComputedStyle(dt).lineHeight)
-        })));
+        const factLabels = await page.locator('article .facts dt').evaluateAll(dts => dts.map(dt => {
+            const range = document.createRange();
+            range.selectNodeContents(dt);
+            return {
+                text: dt.textContent.trim(),
+                height: range.getBoundingClientRect().height,
+                lineHeight: parseFloat(getComputedStyle(dt).lineHeight)
+            };
+        }));
         expect(factLabels.length).toBeGreaterThanOrEqual(2);
         for (const label of factLabels) {
             expect(label.height, `${label.text} at ${width}px`).toBeLessThanOrEqual(label.lineHeight * 1.25);

@@ -8,3 +8,9 @@ This page explains the compass.
 - [Standard Adapter](api/standard/FrameworkFixture.StandardApi.Adapter.html)
 - [Standard Adapter (valid view)](api/standard/FrameworkFixture.StandardApi.Adapter.html?view=netstandard-2.0)
 - [Missing API](api/runtime/FrameworkFixture.Runtime.MissingPage.html)
+
+## Extension Members
+
+| Type | Ext | Methods |
+| :--- | :---: | :--- |
+| IEmitter | -> | `WriteStartObject`, `WriteString`, `WritePropertyName`, `WriteValue`, `WriteEndObject`, `WriteStartArray`, `WriteEndArray`, `WriteObject` |

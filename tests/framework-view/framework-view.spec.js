@@ -489,6 +489,7 @@ test('modern direction, localized anchors and API titles survive the template ov
     for (const key of ['pagePrev', 'pageNext']) {
         await expect(page.locator(`meta[name="loc:${key}"]`)).toHaveAttribute('content', /\S/);
     }
+    await expect(page.locator('article')).toHaveCSS('overflow-wrap', 'break-word');
     await expect(page.locator('article dl.typelist.inheritedMembers > dd > div').first()).toHaveCSS('display', 'inline');
     await expect(page.locator('article .codewrapper pre code').first()).toHaveCSS('white-space', 'pre');
     await expect(page.locator('article .facts dt').first()).toHaveCSS('overflow-wrap', 'normal');
@@ -507,6 +508,23 @@ test('modern direction, localized anchors and API titles survive the template ov
         expect(factLabels.length).toBeGreaterThanOrEqual(2);
         for (const label of factLabels) {
             expect(label.height, `${label.text} at ${width}px`).toBeLessThanOrEqual(label.lineHeight * 1.25);
+        }
+    }
+    await page.goto('/index.html');
+    for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        const singleWordCells = await page.locator('article table:not(.ms-member-table) th:nth-child(-n+2), article table:not(.ms-member-table) td:first-child').evaluateAll(cells => cells.map(cell => {
+            const range = document.createRange();
+            range.selectNodeContents(cell);
+            return {
+                text: cell.textContent.trim(),
+                height: range.getBoundingClientRect().height,
+                lineHeight: parseFloat(getComputedStyle(cell).lineHeight)
+            };
+        }));
+        expect(singleWordCells.map(c => c.text)).toEqual(['Type', 'Ext', 'IEmitter']);
+        for (const cell of singleWordCells) {
+            expect(cell.height, `${cell.text} at ${width}px`).toBeLessThanOrEqual(cell.lineHeight * 1.25);
         }
     }
 });

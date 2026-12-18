@@ -51,7 +51,7 @@ On Linux, install Chromium's system dependencies with `npx playwright install --
 
 ## Responsive layout and xUnit acceptance
 
-The browser suite runs [Test-Layout.cs](../../tools/Test-Layout.cs) (also bundled in the builder image at `/opt/docfx/tools/Test-Layout.cs`) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content column and action bar after navigation and fonts load. The fixture includes inherited generic members, a long external URL and a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
+The browser suite runs [Test-Layout.cs](../../tools/Test-Layout.cs) (also bundled in the builder image at `/opt/docfx/tools/Test-Layout.cs`) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content column and action bar after navigation and fonts load. Desktop presentation findings (992 pixels and wider) fail for overflow, sizing, and arbitrary mid-word breaks at any identifier length; findings below 992 pixels and legitimate `<wbr>` breaks at any width are warnings, which [test-layout.spec.js](test-layout.spec.js) verifies. The fixture includes inherited generic members, a long external URL and a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
 
 Run `./tests/framework-view/Test-XunitImage.ps1 -Builder docfx-local:2.82.0 -XunitRoot ../xunit` with PowerShell 7.3+, MinVer CLI, .NET 10+, Chromium and a full xUnit checkout with tags. It clones the checkout, uses the builder’s bundled orchestration and layout-validation scripts and removes the disposable key, checkout and local site image on exit.
 

@@ -15,7 +15,7 @@ namespace FrameworkFixture.Runtime;
 /// <a href="../standard/FrameworkFixture.StandardApi.Adapter.html?source=remarks#details">Standard Adapter link</a>,
 /// <a href="FrameworkFixture.Runtime.MissingPage.html">missing page link</a>.
 /// </remarks>
-public class Widget : System.Collections.Generic.SortedDictionary<string, Companion>
+public class Widget : System.Collections.Generic.SortedDictionary<string, Companion>, IExplicitGenericContract<string, Companion>
 {
     /// <summary>Resets the widget.</summary>
     public void Reset() { }
@@ -24,6 +24,23 @@ public class Widget : System.Collections.Generic.SortedDictionary<string, Compan
     /// <summary>Resets a numbered widget.</summary>
     public void Reset(int number) { }
 #endif
+
+    /// <summary>Configures benchmark workspace options with a long PascalCase name.</summary>
+    public void ConfigureBenchmarkWorkspace() { }
+
+    /// <summary>Copies nested generic key-value pairs into a destination buffer.</summary>
+    public void CopyTo(System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IReadOnlyList<Companion>>[] destination, int index) { }
+
+    public void UndocumentedMember() { }
+
+    void IExplicitGenericContract<string, Companion>.ApplyExplicitMapping(System.Collections.Generic.KeyValuePair<string, Companion> pair) { }
+}
+
+/// <summary>A generic interface for explicit implementation layout tests.</summary>
+public interface IExplicitGenericContract<TKey, TValue>
+{
+    /// <summary>Applies an explicit mapping.</summary>
+    void ApplyExplicitMapping(System.Collections.Generic.KeyValuePair<TKey, TValue> pair);
 }
 
 /// <summary>A companion for the widget.</summary>

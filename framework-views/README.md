@@ -118,6 +118,8 @@ try {
 }
 ```
 
+Desktop presentation findings (`992` pixels and wider, including `1280` pixels) fail the check for overflow, content or action bar sizing, and arbitrary mid-word breaks regardless of identifier length. Presentation findings below `992` pixels (`390` and `768` pixels) and legitimate rendered `<wbr>` breaks at any width are reported as warnings (GitHub Actions `::warning` annotations in workflows) without failing the run. Missing content, broken navigation and infrastructure errors fail at every width.
+
 Staging retains HEAD, local tags and origin for MinVer and source links. Fetch the required history and tags before running CI. Tracked edits and non-ignored untracked files are included, deleted files stay deleted, and host `bin`, `obj` and output directories are skipped. Supply ignored resources and signing keys explicitly through repository-relative `-Include` paths. Use regular files and directories. The script applies `-Properties` to each staged metadata group, leaves the authored configuration untouched and removes its temporary checkout on exit. The consumer retains ownership of its generated inputs. Use only a trusted builder and checkout with signing keys.
 
 ## Outputs and hosting

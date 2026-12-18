@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.4] - 2026-12-18
+
+This is a patch release that improves mobile API table readability and changes layout validation so that presentation findings below `992px` are advisory warnings instead of failures. Compatibility: consumers that gate on mobile or tablet presentation findings now see those findings reported as warnings and exit `0`, and the `--advisory-layout` switch is optional. Desktop (`768px` and wider), RTL desktop, and print rendering are unchanged.
+
+### Added
+
+- Added `tests/framework-view/test-layout.spec.js` to verify diagnostic severity, `--advisory-layout` mode, argument validation, boundary-aware break classification, GitHub Actions annotations, and exit codes across mobile, tablet, desktop, mixed-break, functional, and infrastructure scenarios,
+- Added mobile stacked-table, desktop breakpoint, RTL, and print regression coverage in `tests/framework-view/framework-view.spec.js`, along with representative long-identifier, nested-generic, explicit-interface, and undocumented-member fixtures,
+- Added advisory warnings to `tools/Test-Layout.cs` for presentation findings below `992px` and legitimate rendered `<wbr>` breaks at any width, emitted as GitHub Actions `::warning` annotations in workflows while the run exits `0`,
+- Added an optional `--advisory-layout` switch to `tools/Test-Layout.cs` that reports presentation-only findings as warnings at every viewport, including desktop, and rejects unknown flags and non-HTTP(S) page arguments with an error.
+
+### Changed
+
+- Updated `tools/Test-Layout.cs` so that presentation findings below `992px` no longer fail the run, and replace the 20-character heuristic with boundary-aware validation that blocks arbitrary mid-word breaks on desktop regardless of identifier length, while functional and infrastructure failures keep blocking at every width,
+- Updated `templates/ms-style/public/ms-style.css` to stack `.ms-member-table` rows vertically on screens narrower than `768px`, visually hiding the table header while keeping it accessible and preserving `overflow-wrap: normal` with per-cell horizontal overflow containment on member names so long identifiers and generic signatures remain readable without mid-word chopping.
+
 ## [1.3.3] - 2026-12-18
 
 We’re sorry for the extra updates in quick succession. Our layout checks focused on word wrapping and missed the gaps in short tables. We’ve added desktop and mobile regression tests that check whether rows fill the available width in both member and namespace tables.
@@ -198,6 +214,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.4]: https://github.com/codebeltnet/docfx/compare/v1.3.3..v1.3.4
 [1.3.3]: https://github.com/codebeltnet/docfx/compare/v1.3.2..v1.3.3
 [1.3.2]: https://github.com/codebeltnet/docfx/compare/v1.3.1..v1.3.2
 [1.3.1]: https://github.com/codebeltnet/docfx/compare/v1.3.0..v1.3.1

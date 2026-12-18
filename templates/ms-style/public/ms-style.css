@@ -868,6 +868,50 @@ body.ms-style footer .container-xxl {
   }
 }
 
+@media screen and (max-width: 767.98px) {
+  body.ms-style .ms-member-table,
+  body.ms-style .ms-member-table > tbody,
+  body.ms-style .ms-member-table > tbody > tr {
+    display: block;
+    border-width: 0;
+  }
+
+  body.ms-style .ms-member-table {
+    border-width: 1px;
+  }
+
+  body.ms-style .ms-member-table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.ms-style .ms-member-table > tbody > tr > * {
+    display: block;
+    width: auto;
+    min-width: 0;
+    border-width: 0;
+  }
+
+  body.ms-style .ms-member-table > tbody > tr > th {
+    padding-bottom: 0;
+    overflow-x: auto;
+  }
+
+  body.ms-style .ms-member-table > tbody > tr > th,
+  body.ms-style .ms-member-table > tbody > tr > th .xref {
+    overflow-wrap: normal;
+  }
+
+  body.ms-style .ms-member-table > tbody > tr > td {
+    padding-top: 0.25rem;
+    border-bottom: 1px solid var(--ms-border);
+  }
+}
+
 @media (min-width: 768px) {
   body.ms-style > main.ms-has-toc > .toc-offcanvas {
     position: sticky;

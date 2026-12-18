@@ -34,12 +34,111 @@ test('member and namespace rows fill the available width', async ({ page }) => {
         for (const width of [1280, 390]) {
             await page.setViewportSize({ width, height: 900 });
             for (const table of await tables.all()) {
-                const gap = await table.evaluate(element =>
-                    element.parentElement.clientWidth - element.rows[0].getBoundingClientRect().width);
-                expect(gap).toBeLessThanOrEqual(2);
+                const gap = await table.evaluate((element, viewportWidth) => {
+                    const row = viewportWidth >= 768 ? element.rows[0] : element.tBodies[0].rows[0];
+                    return element.parentElement.clientWidth - row.getBoundingClientRect().width;
+                }, width);
+                expect(gap, `${path} at ${width}px`).toBeLessThanOrEqual(2);
             }
         }
     }
+});
+
+test('member and namespace tables stack cleanly below 768px and preserve desktop layout at 768px and wider', async ({ page }) => {
+    for (const path of [widget, utilities]) {
+        await page.goto(viewed(path, net11));
+        await expect(page.locator('article .ms-member-table').first()).toBeVisible();
+
+        for (const width of [320, 360, 390, 430, 767]) {
+            await page.setViewportSize({ width, height: 900 });
+            const state = await page.evaluate(() => {
+                const root = document.documentElement;
+                const tables = Array.from(document.querySelectorAll('article .ms-member-table'));
+                return {
+                    pageOverflow: root.scrollWidth > root.clientWidth,
+                    tables: tables.map(t => {
+                        const thead = t.querySelector('thead');
+                        const row = t.querySelector('tbody > tr');
+                        const th = row.querySelector('th');
+                        const td = row.querySelector('td');
+                        const thRect = th.getBoundingClientRect();
+                        const tdRect = td.getBoundingClientRect();
+                        const headRect = thead.getBoundingClientRect();
+                        return {
+                            display: getComputedStyle(t).display,
+                            headPresent: !!thead && thead.textContent.trim().length > 0,
+                            headHidden: headRect.width <= 1 && headRect.height <= 1,
+                            stacked: thRect.bottom <= tdRect.top + 1,
+                            thOverflowWrap: getComputedStyle(th).overflowWrap
+                        };
+                    })
+                };
+            });
+            expect(state.pageOverflow, `${path} at ${width}px page overflow`).toBe(false);
+            expect(state.tables.length).toBeGreaterThan(0);
+            for (const t of state.tables) {
+                expect(t.display, `${path} at ${width}px`).toBe('block');
+                expect(t.headPresent, `${path} at ${width}px`).toBe(true);
+                expect(t.headHidden, `${path} at ${width}px`).toBe(true);
+                expect(t.stacked, `${path} at ${width}px`).toBe(true);
+                expect(t.thOverflowWrap, `${path} at ${width}px`).toBe('normal');
+            }
+        }
+
+        for (const width of [768, 769, 991, 992, 993, 1024, 1199, 1200, 1201, 1280, 1440, 1920]) {
+            await page.setViewportSize({ width, height: 900 });
+            const tables = await page.evaluate(() => Array.from(document.querySelectorAll('article .ms-member-table')).map(t => {
+                const thead = t.querySelector('thead');
+                const row = t.querySelector('tbody > tr');
+                const th = row.querySelector('th');
+                const td = row.querySelector('td');
+                const thRect = th.getBoundingClientRect();
+                const tdRect = td.getBoundingClientRect();
+                const headRect = thead.getBoundingClientRect();
+                return {
+                    display: getComputedStyle(t).display,
+                    headVisible: headRect.width > 10 && headRect.height > 10,
+                    sideBySide: thRect.right <= tdRect.left + 1 && Math.abs(thRect.top - tdRect.top) <= 2
+                };
+            }));
+            for (const t of tables) {
+                expect(t.display, `${path} at ${width}px`).toBe('table');
+                expect(t.headVisible, `${path} at ${width}px`).toBe(true);
+                expect(t.sideBySide, `${path} at ${width}px`).toBe(true);
+            }
+        }
+    }
+
+    // Print media must keep table layout even when printed narrower than 768px.
+    await page.goto(viewed(widget, net11));
+    await page.setViewportSize({ width: 600, height: 900 });
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('article .ms-member-table').first()).toHaveCSS('display', 'table');
+    await page.emulateMedia({ media: 'screen' });
+
+    // RTL API page preserves stacked mobile rows and side-by-side desktop rows.
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    await page.setViewportSize({ width: 390, height: 900 });
+    const rtlMobile = await page.locator('article .ms-member-table').first().evaluate(t => {
+        const row = t.querySelector('tbody > tr');
+        return {
+            display: getComputedStyle(t).display,
+            stacked: row.querySelector('th').getBoundingClientRect().bottom <= row.querySelector('td').getBoundingClientRect().top + 1,
+            overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+        };
+    });
+    expect(rtlMobile).toEqual({ display: 'block', stacked: true, overflow: false });
+    await page.setViewportSize({ width: 768, height: 900 });
+    const rtlDesktop = await page.locator('article .ms-member-table').first().evaluate(t => {
+        const row = t.querySelector('tbody > tr');
+        const thRect = row.querySelector('th').getBoundingClientRect();
+        const tdRect = row.querySelector('td').getBoundingClientRect();
+        return {
+            display: getComputedStyle(t).display,
+            sideBySide: tdRect.right <= thRect.left + 1 && Math.abs(thRect.top - tdRect.top) <= 2
+        };
+    });
+    expect(rtlDesktop).toEqual({ display: 'table', sideBySide: true });
 });
 
 test.beforeEach(async ({ page }) => {

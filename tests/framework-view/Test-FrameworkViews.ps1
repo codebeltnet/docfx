@@ -237,6 +237,20 @@ if ($TestRouting) {
         $client.Timeout = [TimeSpan]::FromSeconds(10)
         try {
             $baseUri = [uri]"http://$endpoint"
+            # Docker can publish the port before NGINX accepts HTTP requests.
+            $probeUri = [uri]::new($baseUri, $responses[0].path)
+            for ($attempt = 1; $attempt -le 10; $attempt++) {
+                try {
+                    $client.GetAsync($probeUri).GetAwaiter().GetResult().Dispose()
+                    break
+                } catch [Net.Http.HttpRequestException] {
+                    if ($attempt -eq 10) {
+                        & docker logs $container
+                        throw "NGINX did not respond at $probeUri. $($_.Exception.GetBaseException().Message)"
+                    }
+                    Start-Sleep -Milliseconds 500
+                }
+            }
             foreach ($expected in $responses) {
                 $response = $client.GetAsync([uri]::new($baseUri, $expected.path)).GetAwaiter().GetResult()
                 try {

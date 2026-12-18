@@ -6,12 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.3.5] - 2026-12-18
 
-This patch makes presentation findings advisory at every viewport by default. It intentionally breaks compatibility with v1.3.4 invocations that pass `--advisory-layout`. Remove that flag to keep advisory behavior.
+This patch makes presentation findings advisory at every viewport by default. It intentionally breaks compatibility with v1.3.4 invocations that pass `--advisory-layout`. Remove that flag to keep advisory behavior. v1.3.4 was a mistake: it introduced `--advisory-layout` as the opt-in, when the opt-in should have been `--strict-layout`, with advisory as the default. This release owns and corrects it.
+
+### Added
+
+- Added `--strict-layout` to `tools/Test-Layout.cs`, which makes presentation defects at 992 pixels and wider blocking.
 
 ### Changed
 
-- Updated `tools/Test-Layout.cs` to require `--strict-layout` for blocking desktop presentation defects at widths of 992 pixels and above. Functional and infrastructure failures remain blocking in both modes.
-- Enabled `--strict-layout` in the framework-view and xUnit regression suites. Presentation findings below 992 pixels and legitimate `<wbr>` breaks at any width remain advisory.
+- Changed `tools/Test-Layout.cs` so presentation findings at every viewport are reported as warnings by default; functional and infrastructure failures remain blocking in both modes, and findings below 992 pixels and legitimate `<wbr>` breaks stay advisory.
 
 ### Removed
 

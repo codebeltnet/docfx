@@ -10,12 +10,12 @@ This is a patch release that improves mobile API table readability and aligns la
 
 ### Added
 
-- Added `tests/framework-view/test-layout.spec.js` to verify diagnostic severity, boundary-aware break classification, GitHub Actions annotations, and exit codes across mobile, tablet, desktop, mixed-break, functional, and infrastructure scenarios.
+- Added `tests/framework-view/test-layout.spec.js` to verify diagnostic severity, `--advisory-layout` mode, argument validation, boundary-aware break classification, GitHub Actions annotations, and exit codes across mobile, tablet, desktop, mixed-break, functional, and infrastructure scenarios.
 - Added mobile stacked-table, desktop breakpoint, RTL, and print regression coverage in `tests/framework-view/framework-view.spec.js`, along with representative long-identifier, nested-generic, explicit-interface, and undocumented-member fixtures.
 
 ### Changed
 
-- Updated `tools/Test-Layout.cs` to start desktop blocking severity at `992px`, treat presentation findings below `992px` and legitimate rendered `<wbr>` breaks at any width as advisory warnings (GitHub Actions `::warning` annotations in workflows) that exit `0`, and replace the 20-character heuristic with boundary-aware validation that blocks arbitrary mid-word breaks on desktop regardless of identifier length while keeping functional and infrastructure failures blocking at every width.
+- Updated `tools/Test-Layout.cs` to start desktop blocking severity at `992px`, treat presentation findings below `992px` and legitimate rendered `<wbr>` breaks at any width as advisory warnings (GitHub Actions `::warning` annotations in workflows) that exit `0`, add an optional `--advisory-layout` switch so consumer gates can report all presentation-only findings as warnings at every viewport (including desktop) while keeping functional, infrastructure, and invalid-argument failures blocking, and replace the 20-character heuristic with boundary-aware validation that blocks arbitrary mid-word breaks on desktop by default regardless of identifier length.
 - Updated `templates/ms-style/public/ms-style.css` to stack `.ms-member-table` rows vertically on screens narrower than `768px`, visually hiding the table header while keeping it accessible and preserving `overflow-wrap: normal` with per-cell horizontal overflow containment on member names so long identifiers and generic signatures remain readable without mid-word chopping.
 
 ## [1.3.3] - 2026-12-18

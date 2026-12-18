@@ -2,14 +2,37 @@
 #:package Microsoft.Playwright@1.65.2
 using Microsoft.Playwright;
 
-if (args.Length == 0) throw new ArgumentException("Supply at least one served documentation page URL.");
+var advisoryLayout = false;
+var urls = new List<string>();
+foreach (var arg in args)
+{
+    if (arg == "--advisory-layout")
+    {
+        advisoryLayout = true;
+    }
+    else if (arg.StartsWith('-'))
+    {
+        throw new ArgumentException($"Unknown argument: {arg}");
+    }
+    else if (!Uri.TryCreate(arg, UriKind.Absolute, out var uri) ||
+        (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+    {
+        throw new ArgumentException($"Invalid documentation page URL: {arg}");
+    }
+    else
+    {
+        urls.Add(arg);
+    }
+}
+if (urls.Count == 0) throw new ArgumentException("Supply at least one served documentation page URL.");
 // Presentation findings below desktop width and legitimate <wbr> breaks are advisory.
-// Desktop overflow/sizing, arbitrary mid-word breaks on desktop, and all functional/infrastructure errors fail the run.
+// Desktop overflow/sizing and arbitrary mid-word breaks fail by default, or warn when --advisory-layout is supplied.
+// Functional and infrastructure errors always fail the run at every viewport.
 const int DesktopWidth = 992;
 var warning = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ? "::warning title=Layout::" : "warning: ";
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync();
-foreach (var url in args)
+foreach (var url in urls)
 {
     var page = await browser.NewPageAsync();
     foreach (var width in new[] { 390, 768, 1280 })
@@ -192,12 +215,13 @@ foreach (var url in args)
             }
             """);
 
-        var warnings = width < DesktopWidth
+        var treatCosmeticAsAdvisory = advisoryLayout || width < DesktopWidth;
+        var warnings = treatCosmeticAsAdvisory
             ? result.Cosmetic.Concat(result.Advisory).ToArray()
             : result.Advisory;
         if (warnings.Length > 0)
             Console.WriteLine($"{warning}{url} at {width}px: {string.Join("; ", warnings)}");
-        if (width >= DesktopWidth && result.Cosmetic.Length > 0)
+        if (!treatCosmeticAsAdvisory && result.Cosmetic.Length > 0)
             throw new Exception($"{url} at {width}px: {string.Join("; ", result.Cosmetic)}");
         Console.WriteLine($"{url} at {width}px: {result.Size}");
     }

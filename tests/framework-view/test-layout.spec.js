@@ -42,6 +42,7 @@ const pages = {
     '/mobile-no-breadcrumb.html': render(`${mobile} { #breadcrumb span { display: none; } ${narrow} }`),
     '/mobile-no-actionbar.html': render(`${mobile} { .actionbar { height: 0; } }`),
     '/mobile-offscreen-actionbar.html': render(`${mobile} { .actionbar { position: relative; left: 200vw; } }`),
+    '/desktop-no-breadcrumb.html': render(`${belowDesktop} { ${overflow} } ${desktop} { #breadcrumb span { display: none; } }`),
     '/no-content.html': render().replace('class="content"', 'class="other"'),
     '/broken/manifest.html': render()
 };
@@ -64,10 +65,14 @@ test.beforeEach(() => { manifestStatus = 404; });
 test.afterAll(() => server.close());
 
 // Run the script the way consumers do, so the assertions cover the process exit code.
-function validate(names, env = {}) {
-    const args = ['run', '--file', script, '--', ...names.map(name => new URL(name, origin).href)];
+function validateRaw(cliArgs, env = {}) {
+    const args = ['run', '--file', script, '--', ...cliArgs];
     return new Promise(resolve => execFile('dotnet', args, { env: { ...process.env, GITHUB_ACTIONS: '', ...env } },
         (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, output: stdout + stderr })));
+}
+
+function validate(names, env = {}, extraArgs = []) {
+    return validateRaw([...extraArgs, ...names.map(name => new URL(name, origin).href)], env);
 }
 
 test('a clean layout and normal prose wrapping pass without warnings', async () => {
@@ -159,3 +164,89 @@ for (const [name, reason] of [
         expect(output).not.toContain('at 768px');
     });
 }
+
+test('desktop cosmetic findings become warnings and exit 0 with --advisory-layout across multiple URLs', async () => {
+    const names = [
+        '/desktop-midword-short.html',
+        '/desktop-midword-long.html',
+        '/desktop-overflow.html',
+        '/desktop-mixed-breaks.html',
+        '/all-midword.html'
+    ];
+    const { code, stdout, output } = await validate(names, {}, ['--advisory-layout']);
+    expect(code, output).toBe(0);
+    const warnings = stdout.split(/\r?\n/).filter(line => line.startsWith('warning: '));
+    expect(warnings).toHaveLength(7);
+    expect(warnings[0]).toContain('/desktop-midword-short.html at 1280px: Arbitrary mid-word break');
+    expect(warnings[1]).toContain('/desktop-midword-long.html at 1280px: Arbitrary mid-word break');
+    expect(warnings[2]).toContain('/desktop-overflow.html at 1280px: Invalid document/content/actionbar width/height: ');
+    expect(warnings[3]).toMatch(/desktop-mixed-breaks\.html at 1280px: Arbitrary mid-word break .*; Wrapped at <wbr> \(m\|N\) in "EnumNamingConvention"/);
+    expect(warnings[4]).toContain('/all-midword.html at 390px: Arbitrary mid-word break');
+    expect(warnings[5]).toContain('/all-midword.html at 768px: Arbitrary mid-word break');
+    expect(warnings[6]).toContain('/all-midword.html at 1280px: Arbitrary mid-word break');
+    for (const name of names) {
+        for (const width of [390, 768, 1280]) expect(output).toContain(`${name} at ${width}px: `);
+    }
+});
+
+test('advisory desktop warnings become GitHub annotations with --advisory-layout', async () => {
+    const { code, stdout, output } = await validate(['/desktop-overflow.html', '/desktop-wbr.html'], { GITHUB_ACTIONS: 'true' }, ['--advisory-layout']);
+    expect(code, output).toBe(0);
+    expect(stdout).toMatch(/^::warning title=Layout::http.*\/desktop-overflow\.html at 1280px: Invalid document\/content\/actionbar/m);
+    expect(stdout).toMatch(/^::warning title=Layout::http.*\/desktop-wbr\.html at 1280px: Wrapped at <wbr> \(g\|C\) in "EnumNamingConvention"/m);
+});
+
+test('mobile and tablet findings remain advisory with --advisory-layout', async () => {
+    const { code, stdout, output } = await validate(['/mobile-overflow.html', '/tablet-midword.html', '/mobile-wbr.html'], {}, ['--advisory-layout']);
+    expect(code, output).toBe(0);
+    const warnings = stdout.split(/\r?\n/).filter(line => line.startsWith('warning: '));
+    expect(warnings).toHaveLength(3);
+    expect(warnings[0]).toContain('/mobile-overflow.html at 390px: Invalid document/content/actionbar width/height: ');
+    expect(warnings[1]).toContain('/tablet-midword.html at 768px: Arbitrary mid-word break');
+    expect(warnings[2]).toContain('/mobile-wbr.html at 390px: Wrapped at <wbr>');
+});
+
+for (const [name, reason] of [
+    ['/mobile-no-breadcrumb.html', 'Missing breadcrumb or actionbar content'],
+    ['/mobile-no-actionbar.html', 'Missing breadcrumb or actionbar content'],
+    ['/mobile-offscreen-actionbar.html', 'Missing breadcrumb or actionbar content'],
+    ['/missing.html', 'Cannot load'],
+    ['/no-content.html', 'TypeError'],
+    ['/broken/manifest.html', 'Empty framework manifest'],
+    ['http://127.0.0.1:1/', 'ERR_']
+]) {
+    test(`a functional or infrastructure failure remains blocking with --advisory-layout: ${name}`, async () => {
+        manifestStatus = name.startsWith('/broken') ? 200 : 404;
+        const { code, output } = await validate([name], {}, ['--advisory-layout']);
+        expect(code, output).not.toBe(0);
+        expect(output).toContain(reason);
+    });
+}
+
+test('mixed cosmetic warnings and functional failures remain blocking with --advisory-layout', async () => {
+    const single = await validate(['/desktop-no-breadcrumb.html'], {}, ['--advisory-layout']);
+    expect(single.code, single.output).not.toBe(0);
+    expect(single.output).toMatch(/^warning: .*\/desktop-no-breadcrumb\.html at 390px: Invalid document/m);
+    expect(single.output).toMatch(/^warning: .*\/desktop-no-breadcrumb\.html at 768px: Invalid document/m);
+    expect(single.output).toContain('Missing breadcrumb or actionbar content');
+
+    const multi = await validate(['/desktop-overflow.html', '/mobile-no-breadcrumb.html'], {}, ['--advisory-layout']);
+    expect(multi.code, multi.output).not.toBe(0);
+    expect(multi.output).toMatch(/^warning: .*\/desktop-overflow\.html at 1280px: Invalid document/m);
+    expect(multi.output).toContain('Missing breadcrumb or actionbar content');
+});
+
+test('invalid arguments fail without silently disabling validation', async () => {
+    const cleanUrl = new URL('/clean.html', origin).href;
+    for (const [cliArgs, expected] of [
+        [[], 'Supply at least one served documentation page URL.'],
+        [['--advisory-layout'], 'Supply at least one served documentation page URL.'],
+        [['--unknown-flag', cleanUrl], 'Unknown argument: --unknown-flag'],
+        [['--advisory-layout=true', cleanUrl], 'Unknown argument: --advisory-layout=true'],
+        [['advisory-layout', cleanUrl], 'Invalid documentation page URL: advisory-layout']
+    ]) {
+        const { code, output } = await validateRaw(cliArgs);
+        expect(code, output).not.toBe(0);
+        expect(output).toContain(expected);
+    }
+});

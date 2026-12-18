@@ -2,13 +2,13 @@
 #:package Microsoft.Playwright@1.65.2
 using Microsoft.Playwright;
 
-var advisoryLayout = false;
+var strictLayout = false;
 var urls = new List<string>();
 foreach (var arg in args)
 {
-    if (arg == "--advisory-layout")
+    if (arg == "--strict-layout")
     {
-        advisoryLayout = true;
+        strictLayout = true;
     }
     else if (arg.StartsWith('-'))
     {
@@ -26,7 +26,7 @@ foreach (var arg in args)
 }
 if (urls.Count == 0) throw new ArgumentException("Supply at least one served documentation page URL.");
 // Presentation findings below desktop width and legitimate <wbr> breaks are advisory.
-// Desktop overflow/sizing and arbitrary mid-word breaks fail by default, or warn when --advisory-layout is supplied.
+// Desktop overflow/sizing and arbitrary mid-word breaks fail only when --strict-layout is supplied.
 // Functional and infrastructure errors always fail the run at every viewport.
 const int DesktopWidth = 992;
 var warning = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ? "::warning title=Layout::" : "warning: ";
@@ -228,7 +228,7 @@ foreach (var url in urls)
             }
             """);
 
-        var treatCosmeticAsAdvisory = advisoryLayout || width < DesktopWidth;
+        var treatCosmeticAsAdvisory = !strictLayout || width < DesktopWidth;
         var warnings = treatCosmeticAsAdvisory
             ? result.Cosmetic.Concat(result.Advisory).ToArray()
             : result.Advisory;

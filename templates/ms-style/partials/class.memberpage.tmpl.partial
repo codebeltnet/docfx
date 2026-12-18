@@ -5,6 +5,7 @@
 {{#children}}
 <h2 class="section" id="{{id}}">{{>partials/classSubtitle}}</h2>
 
+<div class="ms-member-table-wrapper">
 <table class="table ms-member-table">
   <thead>
     <tr>
@@ -21,6 +22,7 @@
 {{/children}}
   </tbody>
 </table>
+</div>
 {{/children}}
 
 {{>partials/class.seealso}}

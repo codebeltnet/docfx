@@ -437,11 +437,15 @@ body.ms-style article dl.parameters > dd {
   margin-left: 1.25rem;
 }
 
-body.ms-style .ms-member-table {
-  display: block;
-  width: 100%;
+body.ms-style .ms-member-table-wrapper {
   margin: 1rem 0 2.5rem;
   overflow-x: auto;
+}
+
+body.ms-style .ms-member-table {
+  display: table;
+  width: 100%;
+  margin: 0;
   border: 1px solid var(--ms-border);
   font-size: 0.9375rem;
   line-height: 1.55;
@@ -495,7 +499,7 @@ body.ms-style article.ms-namespace-page .summary > table {
   margin-bottom: 2.25rem;
 }
 
-body.ms-style article.ms-namespace-page .ms-jumplist-table {
+body.ms-style article.ms-namespace-page .ms-member-table-wrapper {
   margin-top: 0;
 }
 

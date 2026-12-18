@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3] - 2026-12-18
+
+We’re sorry for the extra updates in quick succession. Our layout checks focused on word wrapping and missed the gaps in short tables. We’ve added desktop and mobile regression tests that check whether rows fill the available width in both member and namespace tables.
+
+### Fixed
+
+- Fixed empty space inside short `ms-style` member and namespace tables. Rows now fill the available width while wide tables scroll horizontally on narrow screens.
+
 ## [1.3.2] - 2026-12-17
 
 This is a patch release that replaces `overflow-wrap: anywhere` with `overflow-wrap: break-word` on `ms-style` articles and breadcrumbs so table columns and flex items never split single words, and hardens the bundled layout validator and Playwright suite to fail on mid-word label or table-cell wrapping.
@@ -190,6 +198,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.3]: https://github.com/codebeltnet/docfx/compare/v1.3.2..v1.3.3
 [1.3.2]: https://github.com/codebeltnet/docfx/compare/v1.3.1..v1.3.2
 [1.3.1]: https://github.com/codebeltnet/docfx/compare/v1.3.0..v1.3.1
 [1.3.0]: https://github.com/codebeltnet/docfx/compare/v1.2.0..v1.3.0

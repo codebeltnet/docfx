@@ -26,6 +26,22 @@ const search = page => page.getByRole('searchbox', { name: 'Search', exact: true
 const searchHits = page => page.locator('#search-results .item-title > a');
 const pageErrors = new WeakMap();
 
+test('member and namespace rows fill the available width', async ({ page }) => {
+    for (const path of [widget, utilities]) {
+        await page.goto(viewed(path, net11));
+        const tables = page.locator('article .ms-member-table');
+        await expect(tables.first()).toBeVisible();
+        for (const width of [1280, 390]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const table of await tables.all()) {
+                const gap = await table.evaluate(element =>
+                    element.parentElement.clientWidth - element.rows[0].getBoundingClientRect().width);
+                expect(gap).toBeLessThanOrEqual(2);
+            }
+        }
+    }
+});
+
 test.beforeEach(async ({ page }) => {
     const errors = [];
     pageErrors.set(page, errors);

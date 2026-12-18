@@ -88,7 +88,10 @@
 
     table.appendChild(thead);
     table.appendChild(tbody);
-    items[0].before(table);
+    var wrapper = document.createElement('div');
+    wrapper.className = 'ms-member-table-wrapper';
+    wrapper.appendChild(table);
+    items[0].before(wrapper);
     items.forEach(function (item) { item.remove(); });
   }
 

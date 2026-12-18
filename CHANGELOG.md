@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.5] - 2026-12-18
+
+This patch makes presentation findings advisory at every viewport by default. It intentionally breaks compatibility with v1.3.4 invocations that pass `--advisory-layout`. Remove that flag to keep advisory behavior. v1.3.4 was a mistake: it introduced `--advisory-layout` as the opt-in, when the opt-in should have been `--strict-layout`, with advisory as the default. This release owns and corrects it.
+
+### Added
+
+- Added `--strict-layout` to `tools/Test-Layout.cs`, which makes presentation defects at 992 pixels and wider blocking.
+
+### Changed
+
+- Changed `tools/Test-Layout.cs` so presentation findings at every viewport are reported as warnings by default; functional and infrastructure failures remain blocking in both modes, and findings below 992 pixels and legitimate `<wbr>` breaks stay advisory.
+
+### Removed
+
+- Removed `--advisory-layout`. The validator now rejects it as an unknown argument.
+
 ## [1.3.4] - 2026-12-18
 
 This is a patch release that improves mobile API table readability and changes layout validation so that presentation findings below `992px` are advisory warnings instead of failures. Compatibility: consumers that gate on mobile or tablet presentation findings now see those findings reported as warnings and exit `0`, and the `--advisory-layout` switch is optional. Desktop (`768px` and wider), RTL desktop, and print rendering are unchanged.
@@ -214,6 +230,7 @@ This is the initial release of the DocFX builder Docker image.
 - Added a DocFX builder Docker image that includes the default and modern templates,
 - Added support for running the DocFX build process in a container.
 
+[1.3.5]: https://github.com/codebeltnet/docfx/compare/v1.3.4..v1.3.5
 [1.3.4]: https://github.com/codebeltnet/docfx/compare/v1.3.3..v1.3.4
 [1.3.3]: https://github.com/codebeltnet/docfx/compare/v1.3.2..v1.3.3
 [1.3.2]: https://github.com/codebeltnet/docfx/compare/v1.3.1..v1.3.2

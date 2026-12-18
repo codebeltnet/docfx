@@ -87,7 +87,7 @@ try {
             try {
                 $url = "http://$(docker port $server 8080/tcp)/api/$api"
                 $rootUrl = "http://$(docker port $server 8080/tcp)/api/Codebelt.Extensions.Xunit"
-                dotnet run --file "$work/docfx/tools/Test-Layout.cs" -- "$url.html" "$url.WebApplicationTestFactory.html" "$url.ManagedWebApplicationFixture-1.html" "$rootUrl.Test.Match.html"
+                dotnet run --file "$work/docfx/tools/Test-Layout.cs" -- --strict-layout "$url.html" "$url.WebApplicationTestFactory.html" "$url.ManagedWebApplicationFixture-1.html" "$rootUrl.Test.Match.html"
                 docker cp "${server}:/usr/share/nginx/html" "$work/runtime-$signed"
                 if (Get-ChildItem "$work/runtime-$signed" -Recurse -Force | Where-Object Name -Match '^(\.git|.*\.snk|Directory.Build.targets)$') { throw 'Private input packaged.' }
             } finally { docker stop $server | Out-Null }

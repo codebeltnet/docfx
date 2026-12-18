@@ -51,7 +51,7 @@ On Linux, install Chromium's system dependencies with `npx playwright install --
 
 ## Responsive layout and xUnit acceptance
 
-The browser suite runs [Test-Layout.cs](../../tools/Test-Layout.cs) (also bundled in the builder image at `/opt/docfx/tools/Test-Layout.cs`) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content column and action bar after navigation and fonts load. By default, desktop presentation findings (992 pixels and wider) fail for overflow, sizing, and arbitrary mid-word breaks at any identifier length; findings below 992 pixels and legitimate `<wbr>` breaks at any width are warnings. Passing `--advisory-layout` reports all presentation-only findings as warnings at every viewport (including desktop) while keeping functional, infrastructure, and invalid-argument failures blocking, which [test-layout.spec.js](test-layout.spec.js) verifies. The fixture includes inherited generic members, a long external URL and a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
+The browser suite runs [Test-Layout.cs](../../tools/Test-Layout.cs) (also bundled in the builder image at `/opt/docfx/tools/Test-Layout.cs`) with Playwright for .NET at 390, 768 and 1280 pixels. It measures the document, content column and action bar after navigation and fonts load. The framework-view and xUnit suites pass `--strict-layout` to fail on overflow, sizing defects and arbitrary mid-word breaks at 992 pixels and wider. Presentation findings below 992 pixels and legitimate `<wbr>` breaks at any width remain advisory. [test-layout.spec.js](test-layout.spec.js) verifies strict mode, advisory defaults at every viewport, invalid arguments, and blocking functional and infrastructure failures in both modes. The fixture includes inherited generic members, a long external URL and a long code identifier. The browser suite also checks RTL stylesheet selection, heading links, search pagination labels and mobile keyboard navigation.
 
 Run `./tests/framework-view/Test-XunitImage.ps1 -Builder docfx-local:2.82.0 -XunitRoot ../xunit` with PowerShell 7.3+, MinVer CLI, .NET 10+, Chromium and a full xUnit checkout with tags. It clones the checkout, uses the builder’s bundled orchestration and layout-validation scripts and removes the disposable key, checkout and local site image on exit.
 
@@ -59,7 +59,7 @@ For manual acceptance, [build the xUnit site image](../../framework-views/README
 
 ```powershell
 $api = 'http://127.0.0.1:8080/api/Codebelt.Extensions.Xunit.Hosting.AspNetCore'
-dotnet run --file tools/Test-Layout.cs -- "$api.html" "$api.WebApplicationTestFactory.html"
+dotnet run --file tools/Test-Layout.cs -- --strict-layout "$api.html" "$api.WebApplicationTestFactory.html"
 ```
 
 Before upgrading DocFX, render the same consumer metadata with both CLI versions and both native modern and the corresponding overlay. Compare breadcrumb text and visibility, computed layout and action bar bounds at all three widths. Review changes in the upstream master, partials, selectors and search worker before updating the compatibility marker.

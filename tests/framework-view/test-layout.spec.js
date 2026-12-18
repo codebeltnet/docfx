@@ -109,7 +109,7 @@ test('cosmetic findings below 992px warn, list every finding and pass', async ()
 });
 
 test('legitimate <wbr> breaks are advisory at desktop width too', async () => {
-    const { code, stdout, output } = await validate(['/desktop-wbr.html']);
+    const { code, stdout, output } = await validate(['/desktop-wbr.html'], {}, ['--strict-layout']);
     expect(code, output).toBe(0);
     const warnings = stdout.split(/\r?\n/).filter(line => line.startsWith('warning: '));
     expect(warnings).toHaveLength(1);
@@ -127,8 +127,8 @@ for (const [name, finding] of [
     ['/desktop-midword-long.html', 'Arbitrary mid-word break'],
     ['/desktop-overflow.html', 'Invalid document/content/actionbar']
 ]) {
-    test(`a desktop blocking finding fails at 1280px: ${name}`, async () => {
-        const { code, output } = await validate([name]);
+    test(`a desktop finding fails with --strict-layout at 1280px: ${name}`, async () => {
+        const { code, output } = await validate([name], {}, ['--strict-layout']);
         expect(code, output).not.toBe(0);
         expect(output).toContain(`${name} at 1280px: ${finding}`);
         expect(output).not.toContain('warning: ');
@@ -136,7 +136,7 @@ for (const [name, finding] of [
 }
 
 test('mixed <wbr> and arbitrary mid-word breaks in one identifier fail on desktop without hiding the warning', async () => {
-    const { code, output } = await validate(['/desktop-mixed-breaks.html']);
+    const { code, output } = await validate(['/desktop-mixed-breaks.html'], {}, ['--strict-layout']);
     expect(code, output).not.toBe(0);
     expect(output).toMatch(/^warning: .*at 1280px: Wrapped at <wbr> \(m\|N\) in "EnumNamingConvention"/m);
     expect(output).toMatch(/Exception: .*at 1280px: Arbitrary mid-word break \(.*\) in "EnumNamingConvention"/);
@@ -144,7 +144,7 @@ test('mixed <wbr> and arbitrary mid-word breaks in one identifier fail on deskto
 
 test('a mobile or tablet warning never suppresses a desktop failure', async () => {
     for (const names of [['/all-midword.html'], ['/mobile-wbr.html', '/desktop-midword-long.html']]) {
-        const { code, output } = await validate(names);
+        const { code, output } = await validate(names, {}, ['--strict-layout']);
         expect(code, output).not.toBe(0);
         expect(output).toMatch(/^warning: .*at 390px: /m);
         expect(output).toMatch(/Exception: .*at 1280px: Arbitrary mid-word break/);
@@ -169,7 +169,7 @@ for (const [name, reason] of [
     });
 }
 
-test('desktop cosmetic findings become warnings and exit 0 with --advisory-layout across multiple URLs', async () => {
+test('desktop cosmetic findings become warnings and exit 0 by default across multiple URLs', async () => {
     const names = [
         '/desktop-midword-short.html',
         '/desktop-midword-long.html',
@@ -177,7 +177,7 @@ test('desktop cosmetic findings become warnings and exit 0 with --advisory-layou
         '/desktop-mixed-breaks.html',
         '/all-midword.html'
     ];
-    const { code, stdout, output } = await validate(names, {}, ['--advisory-layout']);
+    const { code, stdout, output } = await validate(names);
     expect(code, output).toBe(0);
     const warnings = stdout.split(/\r?\n/).filter(line => line.startsWith('warning: '));
     expect(warnings).toHaveLength(7);
@@ -193,15 +193,15 @@ test('desktop cosmetic findings become warnings and exit 0 with --advisory-layou
     }
 });
 
-test('advisory desktop warnings become GitHub annotations with --advisory-layout', async () => {
-    const { code, stdout, output } = await validate(['/desktop-overflow.html', '/desktop-wbr.html'], { GITHUB_ACTIONS: 'true' }, ['--advisory-layout']);
+test('advisory desktop warnings become GitHub annotations by default', async () => {
+    const { code, stdout, output } = await validate(['/desktop-overflow.html', '/desktop-wbr.html'], { GITHUB_ACTIONS: 'true' });
     expect(code, output).toBe(0);
     expect(stdout).toMatch(/^::warning title=Layout::http.*\/desktop-overflow\.html at 1280px: Invalid document\/content\/actionbar/m);
     expect(stdout).toMatch(/^::warning title=Layout::http.*\/desktop-wbr\.html at 1280px: Wrapped at <wbr> \(g\|C\) in "EnumNamingConvention"/m);
 });
 
-test('mobile and tablet findings remain advisory with --advisory-layout', async () => {
-    const { code, stdout, output } = await validate(['/mobile-overflow.html', '/tablet-midword.html', '/mobile-wbr.html'], {}, ['--advisory-layout']);
+test('mobile and tablet findings remain advisory with --strict-layout', async () => {
+    const { code, stdout, output } = await validate(['/mobile-overflow.html', '/tablet-midword.html', '/mobile-wbr.html'], {}, ['--strict-layout']);
     expect(code, output).toBe(0);
     const warnings = stdout.split(/\r?\n/).filter(line => line.startsWith('warning: '));
     expect(warnings).toHaveLength(3);
@@ -219,22 +219,22 @@ for (const [name, reason] of [
     ['/broken/manifest.html', 'Empty framework manifest'],
     ['http://127.0.0.1:1/', 'ERR_']
 ]) {
-    test(`a functional or infrastructure failure remains blocking with --advisory-layout: ${name}`, async () => {
+    test(`a functional or infrastructure failure remains blocking with --strict-layout: ${name}`, async () => {
         manifestStatus = name.startsWith('/broken') ? 200 : 404;
-        const { code, output } = await validate([name], {}, ['--advisory-layout']);
+        const { code, output } = await validate([name], {}, ['--strict-layout']);
         expect(code, output).not.toBe(0);
         expect(output).toContain(reason);
     });
 }
 
-test('mixed cosmetic warnings and functional failures remain blocking with --advisory-layout', async () => {
-    const single = await validate(['/desktop-no-breadcrumb.html'], {}, ['--advisory-layout']);
+test('mixed cosmetic warnings and functional failures remain blocking by default', async () => {
+    const single = await validate(['/desktop-no-breadcrumb.html']);
     expect(single.code, single.output).not.toBe(0);
     expect(single.output).toMatch(/^warning: .*\/desktop-no-breadcrumb\.html at 390px: Invalid document/m);
     expect(single.output).toMatch(/^warning: .*\/desktop-no-breadcrumb\.html at 768px: Invalid document/m);
     expect(single.output).toContain('Missing breadcrumb or actionbar content');
 
-    const multi = await validate(['/desktop-overflow.html', '/mobile-no-breadcrumb.html'], {}, ['--advisory-layout']);
+    const multi = await validate(['/desktop-overflow.html', '/mobile-no-breadcrumb.html']);
     expect(multi.code, multi.output).not.toBe(0);
     expect(multi.output).toMatch(/^warning: .*\/desktop-overflow\.html at 1280px: Invalid document/m);
     expect(multi.output).toContain('Missing breadcrumb or actionbar content');
@@ -244,10 +244,11 @@ test('invalid arguments fail without silently disabling validation', async () =>
     const cleanUrl = new URL('/clean.html', origin).href;
     for (const [cliArgs, expected] of [
         [[], 'Supply at least one served documentation page URL.'],
-        [['--advisory-layout'], 'Supply at least one served documentation page URL.'],
+        [['--strict-layout'], 'Supply at least one served documentation page URL.'],
+        [['--advisory-layout', cleanUrl], 'Unknown argument: --advisory-layout'],
         [['--unknown-flag', cleanUrl], 'Unknown argument: --unknown-flag'],
-        [['--advisory-layout=true', cleanUrl], 'Unknown argument: --advisory-layout=true'],
-        [['advisory-layout', cleanUrl], 'Invalid documentation page URL: advisory-layout']
+        [['--strict-layout=true', cleanUrl], 'Unknown argument: --strict-layout=true'],
+        [['strict-layout', cleanUrl], 'Invalid documentation page URL: strict-layout']
     ]) {
         const { code, output } = await validateRaw(cliArgs);
         expect(code, output).not.toBe(0);

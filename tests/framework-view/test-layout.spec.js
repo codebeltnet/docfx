@@ -27,6 +27,9 @@ const render = (style = '', cell = 'Json<wbr>Converter<wbr>Factory') => `<!DOCTY
 const pages = {
     '/clean.html': render(),
     '/prose.html': render('td { display: block; width: 12rem; }', '<p>Gets a non-empty <a href="#">Stream</a> <a href="#">Buffer</a> value.</p><p>Second paragraph.</p>'),
+    '/cjk-prose.html': render('td { display: block; width: 10rem; }', '<p>日本語のドキュメント説明文が複数行に折り返されます。</p><p>中文说明文本在桌面表格单元格中正常换行显示。</p>'),
+    '/sup-sub.html': render('td { display: block; width: 14rem; } sub, sup { position: relative; font-size: 0.75em; line-height: 0; vertical-align: baseline; } sub { bottom: -0.25em; } sup { top: -0.5em; }', '<p>Water (H<sub>2</sub>O) and complexity O(n<sup>2</sup>) fit on one line or wrap cleanly between words.</p>'),
+    '/sup-sub-default.html': render('', 'H<sub>2</sub>O and x<sup>2</sup>y'),
     '/mobile-wbr.html': render(`${mobile} { ${narrow} }`),
     '/tablet-wbr.html': render(`${tablet} { ${narrow} }`),
     '/desktop-wbr.html': render(`${desktop} { td { display: block; width: 7rem; overflow-wrap: break-word; } }`, 'EnumNaming<wbr>Convention'),
@@ -56,7 +59,7 @@ test.beforeAll(async () => {
     server = http.createServer((request, response) => {
         if (request.url === '/framework-views.json') return response.writeHead(manifestStatus).end(manifest);
         const body = pages[request.url];
-        response.writeHead(body ? 200 : 404, { 'Content-Type': 'text/html' }).end(body);
+        response.writeHead(body ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' }).end(body);
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     origin = `http://127.0.0.1:${server.address().port}`;
@@ -75,11 +78,12 @@ function validate(names, env = {}, extraArgs = []) {
     return validateRaw([...extraArgs, ...names.map(name => new URL(name, origin).href)], env);
 }
 
-test('a clean layout and normal prose wrapping pass without warnings', async () => {
-    const { code, output } = await validate(['/clean.html', '/prose.html']);
+test('a clean layout, normal prose, CJK prose, and inline superscripts/subscripts pass without warnings', async () => {
+    const names = ['/clean.html', '/prose.html', '/cjk-prose.html', '/sup-sub.html', '/sup-sub-default.html'];
+    const { code, output } = await validate(names);
     expect(code, output).toBe(0);
     expect(output).not.toContain('warning: ');
-    for (const name of ['/clean.html', '/prose.html']) {
+    for (const name of names) {
         for (const width of [390, 768, 1280]) expect(output).toContain(`${name} at ${width}px: `);
     }
 });

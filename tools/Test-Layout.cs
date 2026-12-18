@@ -79,12 +79,22 @@ foreach (var url in urls)
                     cosmetic.push('Invalid document/content/actionbar width/height: ' + size);
 
                 const wordChar = /[\p{L}\p{N}_]/u;
+                const naturalBreakChar = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}\p{Script=Yi}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
                 const softBreak = /[\s\u00AD\u200B]/;
                 const charRect = (node, index) => {
                     const r = document.createRange();
                     r.setStart(node, index);
                     r.setEnd(node, index + 1);
                     return r.getBoundingClientRect();
+                };
+                const isNewLine = (prevRect, nextRect, rtl) => {
+                    const sameHorizontalFlow = rtl
+                        ? nextRect.right <= prevRect.left + 1
+                        : nextRect.left >= prevRect.right - 1;
+                    if (sameHorizontalFlow) return false;
+                    return nextRect.top >= prevRect.bottom - 2 ||
+                        (nextRect.top >= prevRect.top + 2 &&
+                            (Math.min(prevRect.bottom, nextRect.bottom) - Math.max(prevRect.top, nextRect.top)) <= Math.min(prevRect.height, nextRect.height) * 0.5);
                 };
                 const closestBlock = (node, rootEl) => {
                     for (let p = node.parentElement; p && p !== rootEl; p = p.parentElement) {
@@ -106,7 +116,9 @@ foreach (var url in urls)
                 const classifyBoundary = (prevCh, nextCh, kind, midBreaks, wbrBreaks) => {
                     if (kind === 'wbr') {
                         wbrBreaks.push(`${prevCh}|${nextCh}`);
-                    } else if (kind === 'none' && !softBreak.test(prevCh) && !softBreak.test(nextCh) && wordChar.test(prevCh) && wordChar.test(nextCh)) {
+                    } else if (kind === 'none' && !softBreak.test(prevCh) && !softBreak.test(nextCh) &&
+                        !naturalBreakChar.test(prevCh) && !naturalBreakChar.test(nextCh) &&
+                        wordChar.test(prevCh) && wordChar.test(nextCh)) {
                         midBreaks.push(`${prevCh}|${nextCh}`);
                     }
                 };
@@ -130,6 +142,7 @@ foreach (var url in urls)
                     }
                     if (lineTops.length <= 1) continue;
 
+                    const rtl = getComputedStyle(el).direction === 'rtl';
                     const midBreaks = [];
                     const wbrBreaks = [];
                     let prevVisible = null;
@@ -152,8 +165,8 @@ foreach (var url in urls)
                             lastIdx--;
                         }
 
-                        const firstTop = charRect(node, firstIdx).top;
-                        if (prevVisible && Math.abs(firstTop - prevVisible.top) >= 2) {
+                        const firstRect = charRect(node, firstIdx);
+                        if (prevVisible && isNewLine(prevVisible.rect, firstRect, rtl)) {
                             const kind = betweenKind(prevVisible.node, prevVisible.index + 1, node, firstIdx, el);
                             classifyBoundary(prevVisible.ch, value[firstIdx], kind, midBreaks, wbrBreaks);
                         }
@@ -165,7 +178,7 @@ foreach (var url in urls)
                         }
                         if (distinctNodeLines.length > 1) {
                             let curIdx = firstIdx;
-                            let curTop = firstTop;
+                            let curTop = firstRect.top;
                             while (curIdx < lastIdx) {
                                 // Binary search for first character in (curIdx, lastIdx] on a different line.
                                 let lo = curIdx + 1;
@@ -200,7 +213,7 @@ foreach (var url in urls)
                             node,
                             index: lastIdx,
                             ch: value[lastIdx],
-                            top: charRect(node, lastIdx).top
+                            rect: charRect(node, lastIdx)
                         };
                     }
 
